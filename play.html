@@ -414,7 +414,7 @@ const FORM = {url:"https://docs.google.com/forms/d/e/1FAIpQLSdnnNBYWHu7l3gIlBn85
 function anonRecord(st){ const keep=S; S=st; const P=profile(), A=align(P), X=signals(st), Q=quality(st), m=selfMatch(st,P); S=keep;
   const r=(v)=>v==null?null:Math.round(v*100);
   return {v:1, month:new Date().toISOString().slice(0,7), age:st.age||null, place:st.place?String(st.place).slice(0,3)+"xx":null, ref:st.ref||null,
-    hero:P.hero, picks:st.picks, picked_vs_matched:A?A.level:null, pick_ranks:A?A.picks.map(p=>p.rank):null,
+    hero:P.hero, scale:Object.fromEntries(matchScale(P).map(x=>[x.k,x.pct])), picks:st.picks, picked_vs_matched:A?A.level:null, pick_ranks:A?A.picks.map(p=>p.rank):null,
     loves:st.loves||[], powers:P.powers, drains:P.drains,
     answers:Object.fromEntries(Object.entries(st.ans||{}).map(([k,v])=>[k,r(v)])),
     games:{memory:r(st.mem),pattern:r(st.pat),speed:st.spdHits==null?null:r(st.spd),feelings:r(st.feel),help:r(st.help)},
