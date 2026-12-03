@@ -462,9 +462,21 @@ function nameVoteHTML(){ if(S.sample) return ""; const v=S.nameVote||{};
     <div class="row" style="flex-wrap:nowrap"><input id="nvown" type="text" maxlength="40" placeholder="Your idea" value="${esc(v.own||"")}" style="flex:1"><button class="btn alt" id="nvsave" style="min-height:44px;padding:8px 14px">Save</button></div>
     <p class="small" id="nvmsg" style="margin-bottom:0">${v.pick||v.own?`✓ Thanks! Your vote: ${esc([v.pick?(v.pick+") "+NAMEOPTS.find(o=>o[0]===v.pick)[1]):"",v.own?("your idea: "+v.own):""].filter(Boolean).join(" and "))}. It's included when you share your results.`:"Tap one. Grown-ups and kids can each vote."}</p></div>`; }
 function nvStore(){ if(!S.sample){famAdd(S);try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(err){}} const y=window.scrollY; render(); window.scrollTo(0,y); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-nv]"); if(!b) return; S.nameVote=Object.assign({},S.nameVote,{pick:b.dataset.nv}); nvStore(); });
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#nvsave"); if(!b) return; const t=(document.getElementById("nvown").value||"").trim().slice(0,40); S.nameVote=Object.assign({},S.nameVote,{own:t||null}); nvStore(); });
-function go(step){ MT.forEach(clearTimeout); MT=[]; S.step = step; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-nv]"); if(!b) return; S.nameVote=Object.assign({},S.nameVote,{pick:b.dataset.nv}); ping("vote",{pick:b.dataset.nv},true); nvStore(); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#nvsave"); if(!b) return; const t=(document.getElementById("nvown").value||"").trim().slice(0,40); S.nameVote=Object.assign({},S.nameVote,{own:t||null}); if(t) ping("vote",{own:t},true); nvStore(); });
+/* Anonymous play counter: milestones only. No names, no answers, nothing stored about the child. */
+let TRK={sid:Math.random().toString(36).slice(2,10),seen:{}};
+function ping(ev,extra,force){ try{ if(!force&&TRK.seen[ev]) return; TRK.seen[ev]=1;
+  if(!FORM.url||!FORM.field||/claude|anthropic/i.test(location.hostname)) return;
+  const action=FORM.url.replace(/\/viewform.*$/,"/formResponse");
+  const rec=JSON.stringify(Object.assign({v:1,ev:ev,sid:TRK.sid,age:S.age||null,date:new Date().toISOString().slice(0,10)},extra||{}));
+  fetch(action,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:FORM.field+"="+encodeURIComponent(rec)}).catch(()=>{});
+}catch(e){} }
+const PINGS={meet:"start",quiz:"questions",gmem:"games",belong:"belonging",result:"results",parent:"parent_page"};
+function go(step){ MT.forEach(clearTimeout); MT=[]; S.step = step;
+  if(step==="meet"&&TRK.seen.results) TRK={sid:Math.random().toString(36).slice(2,10),seen:{}};
+  if(PINGS[step]&&!S.sample&&!S.replayMem&&!S.replayGames) ping(PINGS[step], step==="result"?{hero:(()=>{try{return profile().hero}catch(e){return null}})()}:null);
+  render(); window.scrollTo({top:0,behavior:"smooth"}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-fun]"); if(!b) return; const l=b.dataset.fun; S.fun=S.fun||{}; S.fun[l]=!S.fun[l]; if(S.step==="result"&&!S.sample){famAdd(S);try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(err){}} const y=window.scrollY; render(); window.scrollTo(0,y); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#rmem"); if(!b) return; S.replayMem=true; S.step="gmem"; go("gmem"); });
 
@@ -480,6 +492,7 @@ function welcome(){
     <h1 style="margin-top:22px">Find your hero match</h1>
     <p>Pick your favorite characters, answer 20 quick questions, and play five quick brain games. Your hero will tell you your superpowers, the jobs you might love, and the sidekicks that make you even stronger.</p>
     ${window.innerWidth<700?`<p class="small" style="margin-top:-4px">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
+    <p class="small" style="margin-top:-4px;opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
     <label for="nm">First name</label><input id="nm" type="text" maxlength="24" placeholder="Jordan" value="${esc(S.name)}">
     <label>Who is playing?</label>
     <div class="row" id="ages">${["Kid","Teen","Grown-up"].map(a=>`<button class="chip ${S.age===a?"on":""}" data-a="${a}">${a}</button>`).join("")}</div>
