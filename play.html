@@ -478,7 +478,8 @@ function welcome(){
     <div class="hero">${avatar("cipher",180)}<div>
       <div class="balloon" id="hello">Every kid is a genius. Let's find out which kind you are!</div></div></div>
     <h1 style="margin-top:22px">Find your hero match</h1>
-    <p>Pick your favorite characters, answer 20 quick questions, and play five quick brain games. Your hero will tell you your superpowers, the jobs you might love, and the tools that make hard things easier.</p>
+    <p>Pick your favorite characters, answer 20 quick questions, and play five quick brain games. Your hero will tell you your superpowers, the jobs you might love, and the sidekicks that make you even stronger.</p>
+    ${window.innerWidth<700?`<p class="small" style="margin-top:-4px">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
     <label for="nm">First name</label><input id="nm" type="text" maxlength="24" placeholder="Jordan" value="${esc(S.name)}">
     <label>Who is playing?</label>
     <div class="row" id="ages">${["Kid","Teen","Grown-up"].map(a=>`<button class="chip ${S.age===a?"on":""}" data-a="${a}">${a}</button>`).join("")}</div>
@@ -781,7 +782,22 @@ function scaleHTML(P,open){ const m=matchScale(P);
     ${m.map((x,i)=>`<div style="display:grid;grid-template-columns:40px minmax(0,1fr) 52px;gap:8px;align-items:center;margin:8px 0;opacity:${i<3?1:.65}">${avatar(x.k,40)}<div><div style="font-weight:${i<3?900:700};font-size:15px">${esc(HEROES[x.k].name)} <span style="font-weight:600;color:var(--mut)">the ${esc(HEROES[x.k].type)}</span></div><div style="height:10px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-top:4px;background:var(--panel)"><i style="display:block;height:100%;width:${x.pct}%;background:${i===0?"var(--red)":"var(--teal)"}"></i></div></div><b style="text-align:right">${x.pct}%</b></div>`).join("")}
   </details>`;}
 /* ---------- results ---------- */
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+// Voices: pick the most natural voice the device has, and give each hero their own sound.
+const HVOICE={amara:{f:1,p:1.35,r:1.0},sola:{f:1,p:1.25,r:.95},maven:{f:1,p:1.1,r:1.0},cipher:{f:0,p:1.3,r:1.05},
+  prism:{f:0,p:1.2,r:.97},gear:{f:0,p:1.3,r:1.0},volt:{f:0,p:1.45,r:1.15},rook:{f:0,p:1.0,r:.92}};
+let VOX=[]; function loadVox(){try{VOX=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));}catch(e){}}
+try{loadVox(); speechSynthesis.onvoiceschanged=loadVox;}catch(e){}
+function pickVoice(female){
+  if(!VOX.length) loadVox();
+  const good=/(natural|neural|enhanced|premium|siri|google us english|samantha|ava|allison|zoe|aria|jenny|guy|evan|nathan|tom|alex)/i;
+  const fem=/(female|samantha|ava|allison|zoe|aria|jenny|susan|karen|moira|tessa|victoria|fiona|serena|joanna|salli|kimberly|google us english)/i;
+  const mal=/(male|daniel|alex|tom|evan|nathan|guy|fred|aaron|arthur|oliver|matthew|justin|joey)/i;
+  const want=female?fem:mal;
+  const score=v=>(good.test(v.name)?4:0)+(want.test(v.name)?3:0)+(/en-US/i.test(v.lang)?1:0)+(v.localService?0:1);
+  return VOX.slice().sort((a,b)=>score(b)-score(a))[0]||null;
+}
+function speak(t,hero){try{const u=new SpeechSynthesisUtterance(t); const hv=HVOICE[hero]||{f:1,p:1.15,r:.98};
+  const v=pickVoice(hv.f); if(v) u.voice=v; u.rate=hv.r; u.pitch=hv.p; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){}}
 function result(){
   const P=profile(), h=HEROES[P.hero], nm=esc(S.name||"Hero");
   const pw=P.powers.map(k=>D[k].pow);
@@ -814,7 +830,7 @@ function result(){
   <div class="panel"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Grown-ups, this part is for you</h3><p class="small" style="margin:0">Certificate, home tips, and notes for their team</p></div><button class="btn" id="par">Open the parent page</button></div></div>
   <div class="row end">${S.sample?"":`<span class="small">&#10003; Saved to ${nm}'s profile on this device</span>`}<button class="btn alt" id="fam">Family</button><button class="btn" id="again">Next player</button></div>`;
   let i=0; const el=$("#say"); const tick=setInterval(()=>{i+=3; el.textContent=line.slice(0,i); if(i>=line.length) clearInterval(tick);},30);
-  $("#hear").onclick=()=>speak(line);
+  $("#hear").onclick=()=>speak(line,P.hero);
   $("#par").onclick=()=>go("parent");
   if(!S.sample) wireQC(P);
   $("#fam").onclick=()=>{S={step:"welcome",name:"",age:"Kid",who:"me",picks:[],why:{},qi:0,ans:{},mem:null,pat:null,spd:null};go("welcome");};
