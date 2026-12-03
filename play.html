@@ -175,7 +175,7 @@ const CARD = {
   rook:["♟️","Plans 10 steps ahead","strategy · chess · big plans","surprise changes"]};
 function cardHTML(k,size=110){const h=HEROES[k],c=CARD[k];
   return `<span class="in"><span class="fr">${avatar(k,size)}<div class="nm">${esc(h.name)}</div><div class="kd">${esc(h.kind)}</div></span>
-  <span class="bk"><span class="em">${c[0]}</span><b>${esc(c[1])}</b><span class="ln">💪🏾 ${esc(c[2])}</span><span class="ln hd">😓 Hard: ${esc(c[3])}</span></span></span>`;}
+  <span class="bk"><span class="em">${c[0]}</span><b>${esc(c[1])}</b><span class="ln">${ARM()} ${esc(c[2])}</span><span class="ln hd">😓 Hard: ${esc(c[3])}</span></span></span>`;}
 let MT=[];
 const WHY = ["Smart","Fast","Funny","Brave","Kind","Builds stuff","Leader","Creative","Tricky plans","Great talker"];
 const WHYMAP = {"Smart":["prism","cipher","rook"],"Fast":["volt"],"Funny":["amara","cipher"],"Brave":["volt","cipher"],"Kind":["sola"],"Builds stuff":["gear"],"Leader":["maven"],"Creative":["amara","gear","cipher"],"Tricky plans":["rook","cipher"],"Great talker":["amara","maven","cipher"]};
@@ -495,6 +495,8 @@ function render(){
   f(); progBar();
 }
 /* overall "how much is left" bar across the whole game */
+const TONES=["🏻","🏼","🏽","🏾","🏿"], TOFF=Math.floor(Math.random()*5);
+const ARM=i=>"💪"+TONES[(i==null?Math.floor(Math.random()*5):i)%5];
 const PSTAGE=[["Heroes",["meet","pick","cheat","why","love"],0,12],["Questions",["quiz"],12,40],["Games",["gmem","gpat","gspd","gfeel","ghelp"],40,88],["About you",["belong"],88,96],["Hero!",["result"],96,100]];
 function progBar(){ const el=$("#prog"); if(!el) return;
   const si=PSTAGE.findIndex(x=>x[1].includes(S.step));
@@ -503,7 +505,7 @@ function progBar(){ const el=$("#prog"); if(!el) return;
   let frac=steps.indexOf(S.step)/steps.length;
   if(S.step==="quiz") frac=(S.qi||0)/QS.length;
   const pct=Math.round(a+(b-a)*frac);
-  const msg=pct>=85?"Almost there! 🎉":pct>=50?"Over halfway! 💪🏾":pct>=25?"You're doing great!":"Let's go!";
+  const msg=pct>=85?"Almost there! 🎉":pct>=50?"Over halfway! "+ARM(si+TOFF):pct>=25?"You're doing great!":"Let's go!";
   el.innerHTML=`<div class="pl">${PSTAGE.map((x,i)=>`<span class="${i===si?"on":i<si?"done":""}">${i<si?"✓ ":""}${x[0]}</span>`).join("")}</div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
     <div class="pt">${pct}% done · ${msg}</div>`;}
@@ -608,7 +610,7 @@ function cheat(){MT.forEach(clearTimeout);MT=[];
 function pick(){
   app.innerHTML = `<div class="panel"><h2>Step 1: Pick 3 favorites</h2><p>Heroes, royals, anime fighters, villains and business bosses all count.</p>
     <div class="grid">${HKEYS.map(k=>{const c=CARD[k];return `<button class="card ${S.picks.includes(k)?"on":""}" data-k="${k}"><span class="tick">&#10003;</span>${avatar(k,90)}<div class="nm">${esc(HEROES[k].name)}</div>
-      <div class="sum"><b>${c[0]} ${esc(c[1])}</b><span>💪🏾 ${esc(c[2])}</span><span class="hd">😓 Hard: ${esc(c[3])}</span></div></button>`;}).join("")}</div>
+      <div class="sum"><b>${c[0]} ${esc(c[1])}</b><span>${ARM()} ${esc(c[2])}</span><span class="hd">😓 Hard: ${esc(c[3])}</span></div></button>`;}).join("")}</div>
     <div class="row end" style="margin-top:16px"><button class="btn alt" id="rw">Watch intro again</button><span class="small">${S.picks.length} of 3 picked</span><button class="btn" id="nx" ${S.picks.length<3?"disabled":""}>Next</button></div></div>`;
   app.querySelectorAll(".card").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
     if(S.picks.includes(k)) S.picks=S.picks.filter(x=>x!==k); else if(S.picks.length<3) S.picks.push(k); const y=window.scrollY; pick(); window.scrollTo(0,y);});
@@ -617,7 +619,7 @@ function pick(){
 }
 function why(){
   app.innerHTML = `<div class="panel"><h2>Step 2: Why do you like them?</h2><p>Tap everything that fits.</p>
-    ${S.picks.map(k=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0">${avatar(k,90)}<div><div class="q" style="margin:0 0 2px">${esc(HEROES[k].name)} is…</div><div class="small" style="margin-bottom:8px">${CARD[k][0]} ${esc(CARD[k][1])} · 💪🏾 ${esc(CARD[k][2])}</div>
+    ${S.picks.map(k=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0">${avatar(k,90)}<div><div class="q" style="margin:0 0 2px">${esc(HEROES[k].name)} is…</div><div class="small" style="margin-bottom:8px">${CARD[k][0]} ${esc(CARD[k][1])} · ${ARM()} ${esc(CARD[k][2])}</div>
     <div class="row">${WHY.map(w=>`<button class="chip ${(S.why[k]||[]).includes(w)?"on":""}" data-k="${k}" data-w="${w}">${w}</button>`).join("")}</div></div></div>`).join("")}
     <div class="row end"><button class="btn" id="nx">Next</button></div></div>`;
   app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=b.dataset.w;S.why[k]=S.why[k]||[];
