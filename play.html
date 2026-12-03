@@ -484,7 +484,7 @@ function ping(ev,extra,force){ try{ if(!force&&TRK.seen[ev]) return; TRK.seen[ev
 const PINGS={meet:"start",quiz:"questions",gmem:"games",belong:"belonging",result:"results",parent:"parent_page"};
 function go(step){ MT.forEach(clearTimeout); MT=[]; S.step = step;
   if(step==="meet"&&TRK.seen.results) TRK={sid:Math.random().toString(36).slice(2,10),seen:{}};
-  if(PINGS[step]&&!S.sample&&!S.replayMem&&!S.replayGames) ping(PINGS[step], step==="result"?{hero:(()=>{try{return profile().hero}catch(e){return null}})(),picked:(S.picks||[])[0]||null,picks:(S.picks||[]).slice(0,3)}:null);
+  if(PINGS[step]&&!S.sample&&!S.viewing&&!S.replayMem&&!S.replayGames) ping(PINGS[step], step==="result"?{hero:(()=>{try{return profile().hero}catch(e){return null}})(),picked:(S.picks||[])[0]||null,picks:(S.picks||[]).slice(0,3)}:null);
   render(); window.scrollTo({top:0,behavior:"smooth"}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-fun]"); if(!b) return; const l=b.dataset.fun; S.fun=S.fun||{}; S.fun[l]=!S.fun[l]; if(S.step==="result"&&!S.sample){famAdd(S);try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(err){}} const y=window.scrollY; render(); window.scrollTo(0,y); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#rmem"); if(!b) return; S.replayMem=true; S.step="gmem"; go("gmem"); });
@@ -551,7 +551,7 @@ function welcome(){
   if(ks.length){ app.insertAdjacentHTML("afterbegin",`<div class="panel"><h2>Your family's geniuses</h2><p class="small" style="margin-top:0">Saved on this device. Tap a name to see their results, or play below as someone new.</p>
     ${ks.map(k=>{const p=F[k];{const keep=S;S=p.S;p.hero=profile().hero;S=keep;}const h=HEROES[p.hero];return `<div class="vill" style="grid-template-columns:70px minmax(0,1fr);align-items:center">${avatar(p.hero,70)}<div><h3 style="margin:0">${esc(p.name)}: ${esc(h.type)}</h3><div class="small">${esc(hname(p.hero))} · ${new Date(p.date).toLocaleDateString()}${(()=>{const keep=S;S=p.S;const P=profile(),m=selfMatch(S,P),Q=quality(S);S=keep;const A=align(P);return ` · Picked vs matched: ${A?A.level:"-"} · Sounds like me: ${m==null?"not checked":m+"%"} · Quality: ${Q.level}`;})()}</div>
       <div class="row" style="margin-top:8px"><button class="btn blue" style="min-height:40px;padding:8px 14px" data-open="${esc(k)}">Results</button><button class="btn alt" style="min-height:40px;padding:8px 14px" data-par="${esc(k)}">Parent page</button><button class="chip" data-del="${esc(k)}">Remove</button></div></div></div>`;}).join("")}</div>`);
-    app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(F[b.dataset.open].S));go("result");});
+    app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(F[b.dataset.open].S));S.viewing=true;go("result");});
     app.querySelectorAll("[data-par]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(F[b.dataset.par].S));go("parent");});
     app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.dataset.sure){const f=famGet();delete f[b.dataset.del];famPut(f);welcome();} else {b.dataset.sure="1";b.textContent="Tap again to remove";} });
     { const cnt={}; ks.forEach(k=>{const h=F[k].hero; if(h) cnt[h]=(cnt[h]||0)+1;}); const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
