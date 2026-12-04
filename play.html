@@ -517,13 +517,14 @@ function progBar(){ const el=$("#prog"); if(!el) return;
     <div class="pt">${pct}% done · ${msg}</div>`;}
 function welcome(){
   app.innerHTML = `<div class="panel">
-    <div class="hero">${avatar("cipher",window.innerWidth<700?110:180)}<div>
+    <div class="hero">${avatar("cipher",window.innerWidth<700?84:180)}<div>
       <div class="balloon" id="hello">Every kid is a genius. Let's find out which kind you are!</div></div></div>
     <h1 style="margin-top:22px">Find your hero match</h1>
     <p style="font-weight:800;margin-top:-4px">⏱️ About 15 minutes · ✅ No wrong answers · 🐢 Go at your own pace</p>
     <label for="nm">First name</label><input id="nm" type="text" maxlength="24" placeholder="Jordan" value="${esc(S.name)}">
     <label>Who is playing?</label>
-    <div class="row" id="ages">${["Kid","Teen","Grown-up"].map(a=>`<button class="chip ${S.age===a?"on":""}" data-a="${a}">${a}</button>`).join("")}</div>
+    <div class="row" id="ages">${[["Kid","Ages 6–9"],["Tween","Ages 10–12"],["Teen","Teen (13–17)"],["Grown-up","Grown-up"]].map(([a,l])=>`<button class="chip ${S.age===a?"on":""}" data-a="${a}" style="padding:6px 12px;min-height:40px">${l}</button>`).join("")}</div>
+    ${S.age==="Grown-up"?`<p class="small" style="margin:8px 0 0;padding:8px 10px;border:2px dashed #1d6fe0;border-radius:12px">👋🏾 <b>Previewing for your kid?</b> Great idea, play it first so you know what they'll see. Want one made for grown-ups? Try the <a href="adults/" target="_top">grown-up version</a>.</p>`:""}
     <div class="row end" style="margin-top:18px"><button class="btn alt" id="sample">See a sample result</button><button class="btn" id="start">Start</button></div></div>
     <div class="panel"><h3>For grown-ups</h3>
     <p class="small">🎬 New here? <a href="index.html#watch" target="_top">Watch the cartoon first</a> to meet the heroes. The villains are never kids. They're the hard things that get in a hero's way, like boring tasks or racing the clock.</p>
@@ -868,6 +869,7 @@ function result(){
     <h1>${nm}, you're a ${esc(h.type)}!</h1><p style="margin-top:-6px;font-weight:800">${esc(blendLine(P))} · your hero: ${esc(hname(P.hero))}</p>
     <div class="hero">${avatar(P.hero,190,(S.loves||[])[0])}<div><div class="balloon" id="say"></div>
       <div class="row" style="margin-top:30px"><button class="btn blue" id="hear">Hear ${esc(h.name)}</button></div></div></div></div>
+  ${S.age==="Grown-up"&&!S.sample?`<div class="panel" style="border-color:#1d6fe0"><b>👋🏾 Played it as a grown-up?</b> <span class="small">This game is built for kids, so your result is just for fun. Now hand it to your kid! For a version made for adults, try the <a href="adults/" target="_top">grown-up version</a>.</span></div>`:""}
   ${(()=>{const A=advInfo(S); if(S.sample) return ""; if(A.allEasy) return `<div class="panel" style="border-color:#2f9e44"><b>Were the games too easy?</b> <span class="small">You scored high on almost everything. The brain games now have ⭐ bonus levels that get harder. Replay them to see how far your powers really go (about 4 minutes).</span><div class="row end" style="margin-top:8px"><button class="btn" id="rgames">Play the bonus levels</button></div></div>`; if(S.patBonus||S.feelBonus||(S.memSpan||0)>6) return `<div class="panel" style="border-color:#2f9e44">⭐ <b>Bonus levels unlocked!</b> <span class="small">${S.memSpan>6?`You remembered ${S.memSpan===8?"an":"a"} ${S.memSpan}-symbol code. `:""}${S.patBonus?"You reached the expert pattern locks. ":""}${S.feelBonus?"You solved the expert feelings cases.":""}</span></div>`; return "";})()}
   ${(S.mem!=null&&S.mem<.4&&!S.sample)?`<div class="panel" style="border-color:#f2b600"><b>Memory score seem off?</b> <span class="small">The Memory Vault game had some bugs that could score people too low. Replay just that game (about 1 minute).</span><div class="row end" style="margin-top:8px"><button class="btn" id="rmem">Replay Memory Vault</button></div></div>`:""}
   <div class="panel"><h2>Your superpowers</h2>
