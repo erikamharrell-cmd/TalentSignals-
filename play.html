@@ -210,9 +210,20 @@ const D = {
 const W = {gear:{spatial:1,reasoning:.5,creative:.4},amara:{verbal:1,creative:.5,social:.3},cipher:{reasoning:1,verbal:.5,creative:.4,flex:.3},
   prism:{math:1,reasoning:.7,memory:.5},volt:{speed:1,flex:.5,spatial:.3},sola:{social:1,verbal:.4},maven:{verbal:.6,social:.6,flex:.5,creative:.3},rook:{memory:.8,focus:.8,reasoning:.5}};
 
-const WCAL={m:{"gear":0.534,"amara":0.545,"cipher":0.53,"prism":0.528,"volt":0.526,"sola":0.569,"maven":0.551,"rook":0.528},
-  sd:{"gear":0.15,"amara":0.154,"cipher":0.132,"prism":0.142,"volt":0.147,"sola":0.159,"maven":0.117,"rook":0.137},
-  off:{"gear":-0.076,"amara":0.139,"cipher":0.149,"prism":-0.104,"volt":-0.228,"sola":0.009,"maven":0.226,"rook":-0.114}};
+const WCAL={m:{"gear":0.534,"amara":0.535,"cipher":0.531,"prism":0.529,"volt":0.527,"sola":0.524,"maven":0.532,"rook":0.527},
+  sd:{"gear":0.15,"amara":0.154,"cipher":0.129,"prism":0.139,"volt":0.14,"sola":0.153,"maven":0.117,"rook":0.133},
+  off:{"gear":-0.076,"amara":0.148,"cipher":0.15,"prism":-0.113,"volt":-0.205,"sola":0.001,"maven":0.237,"rook":-0.141}};
+/* Age norms for the brain games: [typical score, spread] for each age group.
+   PROVISIONAL: starting estimates from child-development research on memory span, processing speed and
+   reasoning. Replace with real averages once each age group has enough plays. A kid is compared with kids their age. */
+const AGENORM={
+  "Kid":     {mem:[.40,.22], pat:[.33,.18], spd:[.32,.15], feel:[.45,.17], help:[.50,.14]},
+  "Tween":   {mem:[.58,.22], pat:[.45,.18], spd:[.45,.15], feel:[.55,.16], help:[.57,.13]},
+  "Teen":    {mem:[.70,.20], pat:[.54,.18], spd:[.56,.15], feel:[.60,.15], help:[.62,.12]},
+  "Grown-up":{mem:[.76,.20], pat:[.58,.18], spd:[.60,.15], feel:[.64,.15], help:[.66,.12]}};
+function gn(k,st){ st=st||S; const v=st[k]; if(v==null) return null; const n=(AGENORM[st.age]||AGENORM.Kid)[k];
+  return Math.max(0,Math.min(1,.5+.25*(v-n[0])/n[1])); }
+
 const QS = [
   ["Someone gives you 3 directions at once. Remembering all 3 is…","memory"],
   ["Timed tests or racing the clock feel…","speed"],
@@ -299,8 +310,8 @@ function quality(st){
   if(t.length>=8){ const fast=t.filter(x=>x<1200).length; if(fast>=6) flags.push(`Answered ${fast} questions in under a second each, maybe without reading`); }
   if(st.mem==null||st.pat==null||st.spd==null) flags.push("Skipped one or more brain games");
   else if(st.spd<.15) flags.push("Barely played Speed Sort");
-  const hs=[st.feel,st.help].filter(x=>x!=null);
-  const g={memory:st.mem,speed:st.spdHits==null?null:st.spd,reasoning:st.pat,social:hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:null};
+  const hs=[gn("feel",st),gn("help",st)].filter(x=>x!=null);
+  const g={memory:gn("mem",st),speed:st.spdHits==null?null:gn("spd",st),reasoning:gn("pat",st),social:hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:null};
   for(const k in MATCHN){ const say=(st.ans||{})[k], did=g[k]; if(say==null||did==null) continue;
     if(say-did>=.5) notes.push(`Said ${MATCHN[k][0]} easy, but ${MATCHN[k][1]} was tough. Worth watching.`);
     if(did-say>=.5) notes.push(`Said ${MATCHN[k][0]} hard, but crushed ${MATCHN[k][1]}. They may be underselling themselves.`); }
@@ -669,7 +680,7 @@ function bonusAsk(game,n,yes,no){
 }
 function gmem(){
   // adaptive digit-span style: starts at 4 symbols, gets longer each time you get it right, up to 8 (bonus levels)
-  let round=0, len=4, best=3, accs=[], seq=[], got=[], bonus=false;
+  const start=S.age==="Kid"?3:4; let round=0, len=start, best=start-1, accs=[], seq=[], got=[], bonus=false;
   const lcs=(x,y)=>{const d=Array.from({length:x.length+1},()=>Array(y.length+1).fill(0));for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=x[i-1]===y[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return d[x.length][y.length];};
   function ready(){
     app.innerHTML=`<div class="panel"><h2>Brain game 1: Memory Vault</h2><p>A secret code of symbols will appear. Remember it, then tap it back in the same order. Get it right and the next code gets longer!</p>
@@ -694,11 +705,11 @@ function gmem(){
         if(acc>=.99){ best=Math.max(best,len); len++; } else if(acc>=.8){ best=Math.max(best,len-.5); }
         const more = round<3 || (acc>=.99 && len<=8 && round<5);
         bonus = round>=3;
-        const endMem=()=>{S.memSpan=best; S.mem=best>3?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):Math.min(.3,accs.reduce((a,b)=>a+b,0)/accs.length*.3);
+        const endMem=()=>{S.memSpan=best; S.mem=best>=4?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):best>=start?.2:Math.min(start===3?.15:.3,accs.reduce((a,b)=>a+b,0)/accs.length*(start===3?.15:.3));
           if(S.replayMem){S.replayMem=false;finish();} else go("gpat");};
         if(more && round===3){ bonusAsk("Memory Vault",2,ready,endMem); return; }
         if(more) ready(); else {
-          S.memSpan=best; S.mem=best>3?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):Math.min(.3,accs.reduce((a,b)=>a+b,0)/accs.length*.3);
+          S.memSpan=best; S.mem=best>=4?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):best>=start?.2:Math.min(start===3?.15:.3,accs.reduce((a,b)=>a+b,0)/accs.length*(start===3?.15:.3));
           if(S.replayMem){S.replayMem=false;finish();} else go("gpat"); } }
       else ask();});
   }
@@ -789,10 +800,11 @@ function finish(){ S.step="result"; famAdd(S); try{localStorage.setItem("wkg_las
 /* ---------- scoring ---------- */
 function profile(){
   const d={}; for(const k in D) d[k]=S.ans[k]??.5;
-  if(S.mem!=null) d.memory=(d.memory+S.mem)/2;
-  if(S.pat!=null) d.reasoning=d.reasoning*.6+S.pat*.4;
-  if(S.spd!=null) d.speed=(d.speed+S.spd)/2;
-  if(S.feel!=null||S.help!=null){const h=[S.feel,S.help].filter(x=>x!=null);d.social=d.social*.5+h.reduce((a,b)=>a+b,0)/h.length*.5;}
+  // games are compared with players the same age (AGENORM), so a 7-year-old isn't measured against adults
+  if(S.mem!=null) d.memory=(d.memory+gn("mem"))/2;
+  if(S.pat!=null) d.reasoning=d.reasoning*.6+gn("pat")*.4;
+  if(S.spd!=null) d.speed=(d.speed+gn("spd"))/2;
+  if(S.feel!=null||S.help!=null){const h=[gn("feel"),gn("help")].filter(x=>x!=null);d.social=d.social*.5+h.reduce((a,b)=>a+b,0)/h.length*.5;}
   const score={};
   for(const h of HKEYS){let s=0,w=0;for(const k in W[h]){s+=W[h][k]*d[k];w+=W[h][k];}
     // Fairness: each hero's raw score is compared with how that hero usually scores (from thousands of
@@ -871,7 +883,7 @@ function result(){
       <div class="row" style="margin-top:30px"><button class="btn blue" id="hear">Hear ${esc(h.name)}</button></div></div></div></div>
   ${S.age==="Grown-up"&&!S.sample?`<div class="panel" style="border-color:#1d6fe0"><b>👋🏾 Played it as a grown-up?</b> <span class="small">This game is built for kids, so your result is just for fun. Now hand it to your kid! For a version made for adults, try the <a href="adults/" target="_top">grown-up version</a>.</span></div>`:""}
   ${(()=>{const A=advInfo(S); if(S.sample) return ""; if(A.allEasy) return `<div class="panel" style="border-color:#2f9e44"><b>Were the games too easy?</b> <span class="small">You scored high on almost everything. The brain games now have ⭐ bonus levels that get harder. Replay them to see how far your powers really go (about 4 minutes).</span><div class="row end" style="margin-top:8px"><button class="btn" id="rgames">Play the bonus levels</button></div></div>`; if(S.patBonus||S.feelBonus||(S.memSpan||0)>6) return `<div class="panel" style="border-color:#2f9e44">⭐ <b>Bonus levels unlocked!</b> <span class="small">${S.memSpan>6?`You remembered ${S.memSpan===8?"an":"a"} ${S.memSpan}-symbol code. `:""}${S.patBonus?"You reached the expert pattern locks. ":""}${S.feelBonus?"You solved the expert feelings cases.":""}</span></div>`; return "";})()}
-  ${(S.mem!=null&&S.mem<.4&&!S.sample)?`<div class="panel" style="border-color:#f2b600"><b>Memory score seem off?</b> <span class="small">The Memory Vault game had some bugs that could score people too low. Replay just that game (about 1 minute).</span><div class="row end" style="margin-top:8px"><button class="btn" id="rmem">Replay Memory Vault</button></div></div>`:""}
+  ${(S.mem!=null&&gn("mem")<.2&&!S.sample)?`<div class="panel" style="border-color:#f2b600"><b>Memory score seem off?</b> <span class="small">The Memory Vault game had some bugs that could score people too low. Replay just that game (about 1 minute).</span><div class="row end" style="margin-top:8px"><button class="btn" id="rmem">Replay Memory Vault</button></div></div>`:""}
   <div class="panel"><h2>Your superpowers</h2>
     ${P.powers.map(k=>`<div class="power"><b>${D[k].n}</b><div class="m"><i style="width:${Math.round(P.d[k]*100)}%"></i></div><span class="v">${Math.round(P.d[k]*100)}</span></div>`).join("")}
     <h3 style="margin-top:14px">What makes you special</h3>
@@ -908,7 +920,7 @@ function result(){
 }
 
 /* ---------- parent page ---------- */
-function advInfo(st){ const g=[st.mem,st.pat,st.spd,st.feel,st.help].filter(x=>x!=null); const hi=g.filter(x=>x>=.85).length;
+function advInfo(st){ const g=["mem","pat","spd","feel","help"].map(k=>gn(k,st)).filter(x=>x!=null); const hi=g.filter(x=>x>=.85).length;
   const newv=st.patBonus!=null||st.feelBonus!=null||st.memSpan!=null; return {hi,n:g.length,newv,adv:g.length>=4&&hi>=4,allEasy:!newv&&g.length>=4&&g.filter(x=>x>=.8).length>=4}; }
 function parent(){
   const P=profile(), h=HEROES[P.hero], nm=S.name||"Your child";
