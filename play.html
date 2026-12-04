@@ -263,12 +263,18 @@ function villain(d){
 /* ---------- what you love: interests blend with hero type for jobs ---------- */
 const LOVES = [["space","🚀","Space"],["animals","🐾","Animals"],["sports","🏀","Sports"],["music","🎵","Music"],["art","🎨","Art & drawing"],
   ["games","🎮","Video games & coding"],["cars","🏎️","Cars & machines"],["nature","🌿","Nature & weather"],["cooking","🍳","Cooking & food"],["fashion","👟","Fashion & sneakers"],
-  ["money","💰","Money & business"],["health","🩺","Bodies & medicine"]];
+  ["money","💰","Money & business"],["health","🩺","Bodies & medicine"],
+  ["stories","📚","Stories & fantasy"],["imagine","🦄","Imagining & daydreaming"],["inventing","💡","Inventing things"],["acting","🎭","Acting & performing"]];
 const LHOOK = {space:"Somebody has to explore the stars, and it could be you.",animals:"Animals need geniuses too.",sports:"Every team needs a genius on its side.",
   music:"Music is full of patterns and power.",art:"Art is how geniuses show the world what they see.",games:"Somebody builds the games everyone plays.",
   cars:"Machines that move need geniuses behind them.",nature:"The planet needs people who get it.",cooking:"Great food is science you can taste.",
-  fashion:"Style is design, and design is genius.",money:"Money is a game, and you can learn to win it.",health:"Bodies are the coolest machines there are."};
+  fashion:"Style is design, and design is genius.",money:"Money is a game, and you can learn to win it.",health:"Bodies are the coolest machines there are.",
+  stories:"Every world you love started in someone's head.",imagine:"Big imaginations build the future.",inventing:"Everything around you was invented by somebody.",acting:"Every stage needs a genius on it."};
 const JX = {
+ stories:{gear:["World builder for games","Theme park designer","Set designer"],amara:["Novelist","Screenwriter","Comic book writer"],cipher:["Mystery writer","Game story designer","Publisher"],prism:["Sci-fi author","Book editor","Librarian of rare books"],volt:["Storyteller and performer","Voice actor","Stunt writer for movies"],sola:["Children's book author","Drama therapist","Story-time teacher"],maven:["Film producer","Publishing house founder","Showrunner"],rook:["Fantasy author","Historian","Archivist"]},
+ imagine:{gear:["Concept artist","Imagineer","Toy designer"],amara:["Poet","Screenwriter","Podcast creator"],cipher:["Futurist","Inventor","Creative director"],prism:["Science-fiction writer","Animator","Virtual-world designer"],volt:["Improv actor","Street performer","Creative coach"],sola:["Play therapist","Art therapist","Kids' show creator"],maven:["Studio head","Creative agency founder","Festival creator"],rook:["Composer","Illustrator","Game designer"]},
+ inventing:{gear:["Inventor","Robotics engineer","Product designer"],amara:["Patent lawyer","Tech journalist","Science show host"],cipher:["Startup founder","Hackathon champion","Product strategist"],prism:["Research scientist","Electrical engineer","Chemist"],volt:["Prototype tester","Maker-space builder","Drone pilot"],sola:["Assistive-tech designer","Medical device inventor","STEM teacher"],maven:["Tech company CEO","Venture investor","Lab director"],rook:["Patent examiner","Quality engineer","Watchmaker"]},
+ acting:{gear:["Set builder","Lighting designer","Special effects artist"],amara:["Actor","Playwright","Voice actor"],cipher:["Casting director","Talent agent","Comedy writer"],prism:["Film editor","Sound designer","Visual effects artist"],volt:["Stage actor","Dancer","Stunt performer"],sola:["Drama therapist","Acting coach","Theater teacher"],maven:["Director","Theater producer","Studio executive"],rook:["Stage manager","Choreographer","Script supervisor"]},
  space:{gear:["Rocket engineer","Mars rover designer","Satellite builder"],amara:["Science journalist","Planetarium host","NASA spokesperson"],cipher:["Space startup founder","Mission problem-solver","Space-law strategist"],prism:["Astronomer","Mission data scientist","Astrophysicist"],volt:["Astronaut","Test pilot","Launch-day mission controller"],sola:["Astronaut doctor","Space-crew psychologist","Science teacher"],maven:["Space company CEO","Mission director","Space program leader"],rook:["Flight director","Orbital mission planner","Space security expert"]},
  animals:{gear:["Zoo habitat designer","Animal robotics engineer","Aquarium builder"],amara:["Wildlife filmmaker","Nature author","Animal rights lawyer"],cipher:["Wildlife investigator","Pet business owner","Conservation strategist"],prism:["Zoologist","Marine biologist","Veterinary scientist"],volt:["Wildlife rescuer","Park ranger","Animal trainer"],sola:["Veterinarian","Therapy-animal trainer","Animal shelter director"],maven:["Zoo director","Pet brand founder","Conservation leader"],rook:["Wildlife detective","Conservation planner","Anti-poaching strategist"]},
  sports:{gear:["Sports gear designer","Stadium architect","Sneaker engineer"],amara:["Sports broadcaster","Sports agent","Team storyteller"],cipher:["Sports agent","Team strategist","Sports startup founder"],prism:["Sports data analyst","Sports scientist","Scout"],volt:["Pro athlete","Coach","Athletic trainer"],sola:["Sports psychologist","Physical therapist","Youth coach"],maven:["Team owner","General manager","Athletic director"],rook:["Head coach","Playbook designer","Sports scout"]},
@@ -515,6 +521,8 @@ function welcome(){
       <div class="balloon" id="hello">Every kid is a genius. Let's find out which kind you are!</div></div></div>
     <h1 style="margin-top:22px">Find your hero match</h1>
     <p>Pick your favorite characters, answer 20 quick questions, and play five quick brain games. Your hero will tell you your superpowers, the jobs you might love, and the sidekicks that make you even stronger.</p>
+    <p style="font-weight:800">✅ There are no wrong answers. Every screen tells you what to do, and you can always go back.</p>
+    <p class="small" style="margin-top:-4px">🎬 New here? <a href="index.html#watch" target="_top">Watch the cartoon first</a> to meet the heroes. The villains are never kids. They're the hard things that get in a hero's way, like boring tasks or racing the clock.</p>
     ${window.innerWidth<700?`<p class="small" style="margin-top:-4px">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
     <p class="small" style="margin-top:-4px;opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
     <label for="nm">First name</label><input id="nm" type="text" maxlength="24" placeholder="Jordan" value="${esc(S.name)}">
@@ -588,7 +596,7 @@ function welcome(){
 }
 function meet(){
   let i=-1;
-  app.innerHTML=`<div class="panel meet"><h2>Meet the League of Geniuses</h2><p class="small" style="margin-top:0">Every hero has a superpower, and a hard thing too. Tap the card to go faster.</p>
+  app.innerHTML=`<div class="panel meet"><h2>Meet the League of Geniuses</h2><p class="small" style="margin-top:0">Every hero has a superpower, and a hard thing too. <b>Tap the card</b> to flip it, then tap <b>Next</b> when you're ready. Go at your own speed. <b>No need to remember them</b>, you'll see them all again on the next page.</p>
     <div class="cw" id="mc" style="width:100%;max-width:260px"><button class="card" id="mcard" aria-label="Next hero"></button></div>
     <div class="mbar"><i id="mb"></i></div><div class="small" id="mn" style="margin-top:6px"></div>
     <div class="row" style="margin-top:14px;width:100%;justify-content:space-between"><button class="btn alt" id="pv">Back</button><button class="btn alt" id="sk">Skip</button><button class="btn" id="nx">Next</button></div></div>`;
@@ -596,9 +604,8 @@ function meet(){
     if(n>=HKEYS.length){cheat();return;} i=Math.max(0,n); const k=HKEYS[i];
     $("#mc").classList.remove("fl"); $("#mcard").innerHTML=cardHTML(k,150);
     $("#mb").style.width=((i+1)/HKEYS.length*100)+"%"; $("#mn").textContent=`${i+1} of ${HKEYS.length}`;
-    MT.push(setTimeout(()=>{const mc=$("#mc");if(mc)mc.classList.add("fl");},1100));
-    MT.push(setTimeout(()=>show(i+1),4600));};
-  $("#mcard").onclick=()=>{ if(!$("#mc").classList.contains("fl")){MT.forEach(clearTimeout);MT=[];$("#mc").classList.add("fl");MT.push(setTimeout(()=>show(i+1),3500));} else show(i+1); };
+    };
+  $("#mcard").onclick=()=>{ $("#mc").classList.toggle("fl"); };
   $("#nx").onclick=()=>show(i+1); $("#pv").onclick=()=>show(i-1); $("#sk").onclick=()=>cheat();
   show(0);
 }
@@ -640,6 +647,7 @@ function quiz(){
   const [q,d] = QS[S.qi]; QT0=Date.now(); S.qt=S.qt||{}; S.qv=S.qv||{};
   app.innerHTML = `<div class="panel"><h2>Step 4: Now, about you</h2><div class="bar"><i style="width:${(S.qi/QS.length)*100}%"></i></div>
     <div class="small">Question ${S.qi+1} of ${QS.length}</div><div class="q">${q}</div>
+    ${S.qi===0?`<p class="small" style="margin:-4px 0 8px">Tap the answer that fits you best. If none fits exactly, pick the closest one. There's no wrong answer.</p>`:`<p class="small" style="margin:-4px 0 8px;opacity:.75">None fits exactly? Pick the closest.</p>`}
     <button class="btn alt" id="rq" style="min-height:36px;padding:4px 12px;margin-bottom:10px">🔊 Read it to me</button>
     <div class="opts">${SCALE.map(([t,v])=>`<button class="chip ${S.qv[S.qi]===v?"on":""}" data-v="${v}">${t}</button>`).join("")}</div>
     <div class="row" style="margin-top:14px">${S.qi>0?`<button class="btn alt" id="bk">Back</button>`:""}</div></div>`;
@@ -860,7 +868,7 @@ function result(){
     <p class="small" style="margin-top:8px">Tap any job to find out what it is.</p></div>
   ${scaleHTML(P,false)}
   <div class="panel"><h2>Villains &amp; sidekicks</h2>
-    <p>Every hero has something that drains their powers. These might feel hard, boring or even painful. That doesn't mean you're not smart. It means it's time to call in your sidekick. Every villain has a sidekick who beats it, and the power-ups they bring make your powers even stronger.</p><p class="small">These are compared with your <b>own</b> superpowers, not with other kids. Even someone great at everything has a few things that take more energy. This is not a diagnosis.</p>
+    <p><b>The villains are never you.</b> They're the hard things that get in your way. Every hero has something that drains their powers. These might feel hard, boring or even painful. That doesn't mean you're not smart. It means it's time to call in your sidekick. Every villain has a sidekick who beats it, and the power-ups they bring make your powers even stronger.</p><p class="small">These are compared with your <b>own</b> superpowers, not with other kids. Even someone great at everything has a few things that take more energy. This is not a diagnosis.</p>
     ${P.drains.map(k=>`<div class="vill">${villain(k)}<div><h3 style="margin:0">${esc(D[k].villain)}</h3><p style="margin:2px 0 4px">${esc(D[k].feel)}</p>
       </div><div style="grid-column:1/-1"><div class="sk">${sidekick(k,96)}<div><div class="small" style="margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.04em">Your sidekick</div><div style="font-family:Bangers,Impact;font-size:26px;line-height:1.05">${esc(KNAME[k])}</div><p class="small" style="margin:2px 0 0">${esc(BOOST[k])}</p></div></div><div class="tool">⚡ Power-ups ${esc(KNAME[k])} brings:</div><ul>${D[k].tools.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}
     <div class="note">Power up on the hard stuff, and your superpowers get even stronger: ${esc(pw[0])}, ${esc(pw[1])} and ${esc(pw[2])}.</div></div>
