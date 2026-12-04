@@ -224,6 +224,29 @@ const AGENORM={
 function gn(k,st){ st=st||S; const v=st[k]; if(v==null) return null; const n=(AGENORM[st.age]||AGENORM.Kid)[k];
   return Math.max(0,Math.min(1,.5+.25*(v-n[0])/n[1])); }
 
+/* Simpler wording for ages 6–9 (same skill, same order as QS, so scoring is unchanged) */
+const QS_KID = [
+  "Your grown-up says, \"Get your shoes, your coat and your bag.\" Remembering all 3 is…",
+  "Racing a timer that's counting down is…",
+  "Doing a long, boring worksheet is…",
+  "When plans change really fast, being okay with it is…",
+  "Telling someone your idea out loud is…",
+  "Building with blocks or LEGO is…",
+  "Puzzles and riddles are…",
+  "Knowing when a friend is sad or happy is…",
+  "Writing a lot with a pencil is…",
+  "Reading a long page is…",
+  "Adding and taking away numbers fast is…",
+  "Thinking of a brand-new idea is…",
+  "Sticking with one job until it's all done is…",
+  "Finding your way, like in a big store or on a map, is…",
+  "Telling what a story was about after you read it is…",
+  "Stopping one thing and starting something new is…",
+  "Telling a story so your friends want to listen is…",
+  "Math problems that have words in them are…",
+  "Writing your ideas down on paper is…",
+  "Making up games or pretend stories is…"];
+const SFACE=["😀","🙂","😕","😣"];
 const QS = [
   ["Someone gives you 3 directions at once. Remembering all 3 is…","memory"],
   ["Timed tests or racing the clock feel…","speed"],
@@ -657,12 +680,12 @@ function love(){
 }
 let QT0=0;
 function quiz(){
-  const [q,d] = QS[S.qi]; QT0=Date.now(); S.qt=S.qt||{}; S.qv=S.qv||{};
+  const kidv=S.age==="Kid"; const d=QS[S.qi][1], q=kidv?QS_KID[S.qi]:QS[S.qi][0]; QT0=Date.now(); S.qt=S.qt||{}; S.qv=S.qv||{};
   app.innerHTML = `<div class="panel"><h2>Step 4: Now, about you</h2><div class="bar"><i style="width:${(S.qi/QS.length)*100}%"></i></div>
     <div class="small">Question ${S.qi+1} of ${QS.length}</div><div class="q">${q}</div>
     ${S.qi===0?`<p class="small" style="margin:-4px 0 8px">Tap the answer that fits you best. If none fits exactly, pick the closest one. There's no wrong answer.</p>`:`<p class="small" style="margin:-4px 0 8px;opacity:.75">None fits exactly? Pick the closest.</p>`}
     <button class="btn alt" id="rq" style="min-height:36px;padding:4px 12px;margin-bottom:10px">🔊 Read it to me</button>
-    <div class="opts">${SCALE.map(([t,v])=>`<button class="chip ${S.qv[S.qi]===v?"on":""}" data-v="${v}">${t}</button>`).join("")}</div>
+    <div class="opts">${SCALE.map(([t,v],j)=>`<button class="chip ${S.qv[S.qi]===v?"on":""}" data-v="${v}">${kidv?SFACE[j]+" ":""}${t}</button>`).join("")}</div>
     <div class="row" style="margin-top:14px">${S.qi>0?`<button class="btn alt" id="bk">Back</button>`:""}</div></div>`;
   $("#rq").onclick=()=>speak(q.replace("…","")+"? "+SCALE.map(x=>x[0]).join(". "));
   app.querySelectorAll(".opts .chip").forEach(b=>b.onclick=()=>{S.qv[S.qi]=+b.dataset.v; const vs=QS.map((x,i)=>x[1]===d?S.qv[i]:undefined).filter(x=>x!=null); S.ans[d]=vs.reduce((a,c)=>a+c,0)/vs.length; S.qt[d+S.qi]=Date.now()-QT0;
