@@ -517,19 +517,20 @@ function progBar(){ const el=$("#prog"); if(!el) return;
     <div class="pt">${pct}% done · ${msg}</div>`;}
 function welcome(){
   app.innerHTML = `<div class="panel">
-    <div class="hero">${avatar("cipher",180)}<div>
+    <div class="hero">${avatar("cipher",window.innerWidth<700?110:180)}<div>
       <div class="balloon" id="hello">Every kid is a genius. Let's find out which kind you are!</div></div></div>
     <h1 style="margin-top:22px">Find your hero match</h1>
-    <p>Pick your favorite characters, answer 20 quick questions, and play five quick brain games. Your hero will tell you your superpowers, the jobs you might love, and the sidekicks that make you even stronger.</p>
-    <p style="font-weight:800">✅ There are no wrong answers. Every screen tells you what to do, and you can always go back.</p>
-    <p class="small" style="margin-top:-4px">🎬 New here? <a href="index.html#watch" target="_top">Watch the cartoon first</a> to meet the heroes. The villains are never kids. They're the hard things that get in a hero's way, like boring tasks or racing the clock.</p>
-    ${window.innerWidth<700?`<p class="small" style="margin-top:-4px">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
-    <p class="small" style="margin-top:-4px;opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
+    <p style="font-weight:800;margin-top:-4px">⏱️ About 15 minutes · ✅ No wrong answers · 🐢 Go at your own pace</p>
     <label for="nm">First name</label><input id="nm" type="text" maxlength="24" placeholder="Jordan" value="${esc(S.name)}">
     <label>Who is playing?</label>
     <div class="row" id="ages">${["Kid","Teen","Grown-up"].map(a=>`<button class="chip ${S.age===a?"on":""}" data-a="${a}">${a}</button>`).join("")}</div>
     <div class="row end" style="margin-top:18px"><button class="btn alt" id="sample">See a sample result</button><button class="btn" id="start">Start</button></div></div>
-    <div class="panel"><h3>For parents</h3><p>At the end you get a Certificate of Genius, plus notes you can share with teachers, tutors, coaches and doctors. This is a fun screener, not a diagnosis. If something stands out, a full learning profile is the next step.</p></div>`;
+    <div class="panel"><h3>For grown-ups</h3>
+    <p class="small">🎬 New here? <a href="index.html#watch" target="_top">Watch the cartoon first</a> to meet the heroes. The villains are never kids. They're the hard things that get in a hero's way, like boring tasks or racing the clock.</p>
+    <p class="small">🦸 Kids pick favorite heroes, answer 20 questions, and play five brain games. Their hero shows their superpowers, jobs they might love, and the sidekicks that make them stronger. A bar at the top shows how far along they are.</p>
+    ${window.innerWidth<700?`<p class="small">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
+    <p class="small" style="opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
+    <p class="small">At the end you get a Certificate of Genius, plus notes you can share with teachers, tutors, coaches and doctors. This is a fun screener, not a diagnosis. If something stands out, a full learning profile is the next step.</p></div>`;
   app.querySelectorAll("#ages .chip").forEach(b=>b.onclick=()=>{S.age=b.dataset.a;S.name=$("#nm").value;welcome();});
   $("#start").onclick=()=>{S.name=$("#nm").value.trim()||"Hero";go("meet");};
   $("#sample").onclick=loadSample;
