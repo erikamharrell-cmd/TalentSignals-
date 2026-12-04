@@ -420,7 +420,7 @@ const FORM = {url:"https://docs.google.com/forms/d/e/1FAIpQLSdnnNBYWHu7l3gIlBn85
 function anonRecord(st){ const keep=S; S=st; const P=profile(), A=align(P), X=signals(st), Q=quality(st), m=selfMatch(st,P); S=keep;
   const r=(v)=>v==null?null:Math.round(v*100);
   return {v:1, month:new Date().toISOString().slice(0,7), age:st.age||null, place:st.place?String(st.place).slice(0,3)+"xx":null, ref:st.ref||null,
-    hero:P.hero, scale:Object.fromEntries(matchScale(P).map(x=>[x.k,x.pct])), picks:st.picks, picked_vs_matched:A?A.level:null, pick_ranks:A?A.picks.map(p=>p.rank):null,
+    hero:P.hero, scale:Object.fromEntries(matchScale(P).map(x=>[x.k,x.pct])), fit:st.fit||null, picks:st.picks, picked_vs_matched:A?A.level:null, pick_ranks:A?A.picks.map(p=>p.rank):null,
     loves:st.loves||[], powers:P.powers, drains:P.drains,
     answers:Object.fromEntries(Object.entries(st.ans||{}).map(([k,v])=>[k,r(v)])),
     games:{memory:r(st.mem),pattern:r(st.pat),speed:st.spdHits==null?null:r(st.spd),feelings:r(st.feel),help:r(st.help)},
@@ -660,6 +660,12 @@ function quiz(){
 /* game 1: memory vault */
 const SYM = ["★","▲","●","■","♥","♦"], SCOL=["#e63946","#1d6fe0","#00a39a","#f08a24","#c77dff","#161616"];
 function symBtn(i,extra=""){return `<button class="sym" data-i="${i}" ${extra} aria-label="symbol ${i+1}"><span style="font-size:34px;color:${SCOL[i]}">${SYM[i]}</span></button>`;}
+function bonusAsk(game,n,yes,no){
+  app.innerHTML=`<div class="panel"><h2>⭐ Bonus round unlocked!</h2><div class="game"><p style="font-size:19px;font-weight:800">You did great on ${game}! Want to try ${n} expert ${n===1?"one":"ones"}?</p>
+    <p class="small">It's totally optional. Skipping is totally fine.</p>
+    <div class="row" style="justify-content:center;gap:12px;margin-top:12px"><button class="btn alt" id="bno">Skip, next game ➜</button><button class="btn" id="byes">Bring it on! 💪🏾</button></div></div></div>`;
+  window.scrollTo(0,0); $("#byes").onclick=yes; $("#bno").onclick=no;
+}
 function gmem(){
   // adaptive digit-span style: starts at 4 symbols, gets longer each time you get it right, up to 8 (bonus levels)
   let round=0, len=4, best=3, accs=[], seq=[], got=[], bonus=false;
@@ -687,6 +693,9 @@ function gmem(){
         if(acc>=.99){ best=Math.max(best,len); len++; } else if(acc>=.8){ best=Math.max(best,len-.5); }
         const more = round<3 || (acc>=.99 && len<=8 && round<5);
         bonus = round>=3;
+        const endMem=()=>{S.memSpan=best; S.mem=best>3?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):Math.min(.3,accs.reduce((a,b)=>a+b,0)/accs.length*.3);
+          if(S.replayMem){S.replayMem=false;finish();} else go("gpat");};
+        if(more && round===3){ bonusAsk("Memory Vault",2,ready,endMem); return; }
         if(more) ready(); else {
           S.memSpan=best; S.mem=best>3?Math.min(1,best<=6?.35+(best-4)*.2:.75+(best-6)*.125):Math.min(.3,accs.reduce((a,b)=>a+b,0)/accs.length*.3);
           if(S.replayMem){S.replayMem=false;finish();} else go("gpat"); } }
@@ -702,11 +711,12 @@ const PATS=[{s:[3,6,9,12],o:[14,15,16,18],a:1},{s:["■","●","●","■","●"
 const PATS_BONUS=[{s:[2,6,12,20,30],o:[40,42,36,44],a:1},{s:["Z","X","U","Q"],o:["K","L","M","N"],a:1},{s:[1,3,7,15,31],o:[62,63,47,64],a:1}];
 function gpat(){
   let i=0,right=0;
+  const done=()=>{S.pat=right/9; S.patBonus=PATS.length>6; PATS.length=6; go("gspd");};
   function q(){const p=PATS[i];
     app.innerHTML=`<div class="panel"><h2>Brain game 2: Pattern Lock</h2><p>What comes next? Pick one to unlock the door.</p>
       <div class="game"><div class="small">${i>=6?"⭐ Bonus lock "+(i-5)+" of 3 · expert level!":"Lock "+(i+1)+" of 6"+(i>=3?" · tricky one!":"")}</div><div class="syms" style="gap:6px">${p.s.map(x=>`<div class="sym" style="cursor:default;font-size:24px;font-weight:900;width:52px;height:52px">${x}</div>`).join("")}<div class="sym" style="cursor:default;font-size:24px;font-weight:900;border-style:dashed;width:52px;height:52px">?</div></div>
       <div class="syms">${p.o.map((x,j)=>`<button class="sym" data-j="${j}" style="font-size:28px;font-weight:900;color:var(--ink)">${x}</button>`).join("")}</div></div></div>`;
-    app.querySelectorAll("button.sym").forEach(b=>b.onclick=()=>{if(+b.dataset.j===p.a)right++;i++; if(i===6&&right>=5&&PATS.length===6) PATS.push(...PATS_BONUS); if(i<PATS.length)q(); else {S.pat=right/9; S.patBonus=PATS.length>6; PATS.length=6; go("gspd");}});}
+    app.querySelectorAll("button.sym").forEach(b=>b.onclick=()=>{if(+b.dataset.j===p.a)right++;i++; if(i===6&&right>=5&&PATS.length===6){ bonusAsk("Pattern Lock",PATS_BONUS.length,()=>{PATS.push(...PATS_BONUS);q();},done); return; } if(i<PATS.length)q(); else done();});}
   q();
 }
 /* game 3: speed sort */
@@ -743,13 +753,14 @@ const HELP_BONUS=[
  {t:"Your friend tells you someone at home is hurting them, and makes you promise not to tell.",o:[["Keep the promise no matter what",0],["Tell a trusted adult, even though you promised",1],["Tell other friends so they can help",0],["Say it's probably not that bad",0]]},
  {t:"You're team captain. Your best friend wants to play, but a quieter kid is better at that position.",o:[["Pick your best friend",.3],["Pick the better player and kindly tell your friend why",1],["Let the coach decide",.6],["Flip a coin",.4]]}];
 function gfeel(){ let i=0,right=0;
+  const done=()=>{S.feel=right/9; S.feelBonus=FEEL.length>6; FEEL.length=6; go("ghelp");};
   const q=()=>{const it=FEEL[i];
     app.innerHTML=`<div class="panel"><h2>Brain game 4: Feelings Detective</h2><p>Read the story. How does the hero feel?</p>
       <div class="game"><div class="small">${i>=6?"⭐ Bonus case "+(i-5)+" of 3 · expert detective!":"Case "+(i+1)+" of 6"}</div>
       <div class="vill" style="grid-template-columns:90px minmax(0,1fr);align-items:center;text-align:left">${avatar(it.h,90)}<div><div class="q" style="margin:0;font-size:19px">${esc(it.t)}</div><button class="btn alt" style="min-height:36px;padding:4px 12px;margin-top:8px" id="ra">🔊 Read it to me</button></div></div>
       <div class="opts" style="margin-top:10px">${it.o.map(([e,w],j)=>`<button class="chip" data-j="${j}" style="font-size:17px">${e} ${esc(w)}</button>`).join("")}</div></div></div>`;
     $("#ra").onclick=()=>speak(it.t+" How does the hero feel? "+it.o.map(o=>o[1]).join(". "));
-    app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(+b.dataset.j===it.a)right++;i++; if(i===6&&right>=5&&FEEL.length===6) FEEL.push(...FEEL_BONUS); if(i<FEEL.length)q(); else {S.feel=right/9; S.feelBonus=FEEL.length>6; FEEL.length=6; go("ghelp");}});};
+    app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{if(+b.dataset.j===it.a)right++;i++; if(i===6&&right>=5&&FEEL.length===6){ bonusAsk("Feelings Detective",FEEL_BONUS.length,()=>{FEEL.push(...FEEL_BONUS);q();},done); return; } if(i<FEEL.length)q(); else done();});};
   q();}
 /* game 5: What Would Help? (emotion management, scored like expert consensus: best=1, okay=partial, unhelpful=0) */
 const HELPQ=[
@@ -759,12 +770,13 @@ const HELPQ=[
  {t:"You feel super nervous before a big test.",o:[["Tell yourself you'll fail",0],["Ask to go home",.1],["Tell the teacher how you feel",.7],["Take slow breaths and remind yourself what you know",1]]},
  {t:"Two friends are arguing, and both want you on their side.",o:[["Pick the louder one",0],["Listen to both and help them talk it out",1],["Walk away from both",.4],["Tell them to stop being babies",0]]}];
 function ghelp(){ let i=0,pts=0;
+  const done=()=>{S.help=pts/7; S.helpBonus=HELPQ.length>5; HELPQ.length=5; if(S.replayGames){S.replayGames=false;finish();} else go("belong");};
   const q=()=>{const it=HELPQ[i];
     app.innerHTML=`<div class="panel"><h2>Brain game 5: What Would Help?</h2><p>Pick the BEST thing to do.</p>
       <div class="game"><div class="small">${i>=5?"⭐ Bonus · a really hard one":"Situation "+(i+1)+" of 5"}</div><div class="q" style="font-size:19px">${esc(it.t)}</div><button class="btn alt" style="min-height:36px;padding:4px 12px;margin-bottom:8px" id="ra">🔊 Read it to me</button>
       <div class="opts" style="display:grid;gap:8px">${it.o.map(([w],j)=>`<button class="chip" data-j="${j}" style="font-size:16px;text-align:left">${esc(w)}</button>`).join("")}</div></div></div>`;
     $("#ra").onclick=()=>speak(it.t+" What's the best thing to do? "+it.o.map(o=>o[0]).join(". "));
-    app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{pts+=it.o[+b.dataset.j][1];i++; if(i===5&&pts>=4&&HELPQ.length===5) HELPQ.push(...HELP_BONUS); if(i<HELPQ.length)q(); else {S.help=pts/7; S.helpBonus=HELPQ.length>5; HELPQ.length=5; if(S.replayGames){S.replayGames=false;finish();} else go("belong");}});};
+    app.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{pts+=it.o[+b.dataset.j][1];i++; if(i===5&&pts>=4&&HELPQ.length===5){ bonusAsk("What Would Help?",HELP_BONUS.length,()=>{HELPQ.push(...HELP_BONUS);q();},done); return; } if(i<HELPQ.length)q(); else done();});};
   q();}
 function famGet(){try{return JSON.parse(localStorage.getItem("wkg_family")||"{}")||{};}catch(e){return {};}}
 function famPut(f){try{localStorage.setItem("wkg_family",JSON.stringify(f));}catch(e){}}
@@ -867,6 +879,9 @@ function result(){
     ${(S.loves||[]).length?`<div class="small" style="font-weight:800;margin:12px 0 6px">${esc(h.type)}s also love</div>`:""}<div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>
     <div class="small" style="font-weight:800;margin:14px 0 6px">🔭 Jobs you may never have heard of</div><div class="jobs">${(SURPRISE[P.hero]||[]).map(j=>jobChip(j)).join("")}</div>
     <p class="small" style="margin-top:8px">Tap any job to find out what it is.</p></div>
+  ${S.sample?"":`<div class="panel" id="fitp" style="border-color:#1d6fe0"><h3 style="margin:0 0 8px">Does ${esc(hname(P.hero))} feel like you?</h3>
+    <div class="row" id="fitb">${[["yes","😀 Yes!"],["kind","🤔 Kind of"],["no","🙅🏾 Not really"]].map(([k,l])=>`<button class="chip ${S.fit===k?"on":""}" data-fit="${k}">${l}</button>`).join("")}</div>
+    <p class="small" id="fitt" style="margin:8px 0 0">${S.fit?"Thanks! That helps us make the game better.":"One tap. It helps us make the game better."}</p></div>`}
   ${scaleHTML(P,false)}
   <div class="panel"><h2>Villains &amp; sidekicks</h2>
     <p><b>The villains are never you.</b> They're the hard things that get in your way. Every hero has something that drains their powers. These might feel hard, boring or even painful. That doesn't mean you're not smart. It means it's time to call in your sidekick. Every villain has a sidekick who beats it, and the power-ups they bring make your powers even stronger.</p><p class="small">These are compared with your <b>own</b> superpowers, not with other kids. Even someone great at everything has a few things that take more energy. This is not a diagnosis.</p>
@@ -880,6 +895,9 @@ function result(){
   <div class="panel"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Grown-ups, this part is for you</h3><p class="small" style="margin:0">Certificate, home tips, and notes for their team</p></div><button class="btn" id="par">Open the parent page</button></div></div>
   <div class="row end">${S.sample?"":`<span class="small">&#10003; Saved to ${nm}'s profile on this device</span>`}<button class="btn alt" id="fam">Family</button><button class="btn" id="again">Next player</button></div>`;
   let i=0; const el=$("#say"); const tick=setInterval(()=>{i+=3; el.textContent=line.slice(0,i); if(i>=line.length) clearInterval(tick);},30);
+  app.querySelectorAll("[data-fit]").forEach(b=>b.onclick=()=>{S.fit=b.dataset.fit; try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(e){}
+    app.querySelectorAll("[data-fit]").forEach(x=>x.classList.toggle("on",x===b)); $("#fitt").textContent="Thanks! That helps us make the game better.";
+    if(!S.viewing) ping("fit",{hero:P.hero,fit:S.fit,picked:(S.picks||[])[0]||null},true);});
   $("#hear").onclick=()=>speak(line,P.hero);
   $("#par").onclick=()=>go("parent");
   if(!S.sample) wireQC(P);
