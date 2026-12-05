@@ -464,7 +464,7 @@ const bword=v=>v==null?"-":(BSCALE.find(x=>x[2]===v)||[,"-"])[1];
 const FORM = {url:"https://docs.google.com/forms/d/e/1FAIpQLSdnnNBYWHu7l3gIlBn85gYgh4TcZjCUqydAp21Hf2tS9ossMg/viewform", field:"entry.1069750405"};
 function anonRecord(st){ const keep=S; S=st; const P=profile(), A=align(P), X=signals(st), Q=quality(st), m=selfMatch(st,P); S=keep;
   const r=(v)=>v==null?null:Math.round(v*100);
-  return {v:1, month:new Date().toISOString().slice(0,7), age:st.age||null, place:st.place?String(st.place).slice(0,3)+"xx":null, ref:st.ref||null,
+  return {v:1, month:new Date().toISOString().slice(0,7), age:st.age||null, place:st.place?(/^\s*\d{5}/.test(st.place)?String(st.place).trim().slice(0,3)+"xx":(/ward\s*\d/i.test(st.place)?("Ward "+String(st.place).match(/\d/)[0]):null)):null, ref:st.ref||null,
     hero:P.hero, scale:Object.fromEntries(matchScale(P).map(x=>[x.k,x.pct])), fit:st.fit||null, picks:st.picks, picked_vs_matched:A?A.level:null, pick_ranks:A?A.picks.map(p=>p.rank):null,
     loves:st.loves||[], powers:P.powers, drains:P.drains,
     answers:Object.fromEntries(Object.entries(st.ans||{}).map(([k,v])=>[k,r(v)])),
@@ -476,7 +476,7 @@ function shareHTML(){ if(S.sample) return "";
     <p>Share ${esc(S.name||"this")}'s results <b>anonymously</b> with Talent Signals. No names, no birthdays, nothing that identifies your family. It helps show cities where kids' talents are, and what support is missing.</p>
     <label for="place">Ward or ZIP code (optional)</label><input id="place" type="text" maxlength="12" placeholder="Ward 8 or 20020" value="${esc(S.place||"")}">
     <label for="ref">Who sent you? Their code (optional)</label><input id="ref" type="text" maxlength="20" placeholder="e.g. HARRELL5" value="${esc(S.ref||"")}">
-    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:700"><input type="checkbox" id="ok" style="width:24px;height:24px;min-height:0;margin-top:2px;flex:none">I'm the parent or guardian (or an adult sharing my own results), and I agree to share these anonymous results.</label>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:700"><input type="checkbox" id="ok" style="width:24px;height:24px;min-height:0;margin-top:2px;flex:none">I'm the parent or guardian (or an adult sharing my own results), and I agree to share these anonymous results. <a href="privacy.html" target="_blank" rel="noopener" style="font-weight:600">What's shared?</a></label>
     <div class="row end" style="margin-top:12px"><button class="btn" id="share" disabled>Share anonymously</button></div><p class="small" id="shm">${S.shared?"✓ Shared. Thank you!":""}</p></div>`;}
 function wireShare(){ const ok=$("#ok"); if(!ok) return;
   ok.onchange=()=>{$("#share").disabled=!ok.checked;};
@@ -589,7 +589,7 @@ function welcome(){
     <p class="small">🎬 New here? <a href="index.html#watch" target="_top">Watch the cartoon first</a> to meet the heroes. The villains are never kids. They're the hard things that get in a hero's way, like boring tasks or racing the clock.</p>
     <p class="small">🦸 Kids pick favorite heroes, answer 20 questions, and play five brain games. Their hero shows their superpowers, jobs they might love, and the sidekicks that make them stronger. A bar at the top shows how far along they are.</p>
     ${window.innerWidth<700?`<p class="small">📱 Works on a phone, but it's even better on a tablet or computer.</p>`:""}
-    <p class="small" style="opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
+    <p class="small" style="opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end. <a href="privacy.html" target="_top">Read our privacy page</a>.</p>
     <p class="small">At the end you get a Certificate of Genius, plus notes you can share with teachers, tutors, coaches and doctors. This is a fun screener, not a diagnosis. If something stands out, a full learning profile is the next step.</p></div>`;
   app.querySelectorAll("#ages .chip").forEach(b=>b.onclick=()=>{S.age=b.dataset.a;S.name=$("#nm").value;welcome();});
   $("#start").onclick=()=>{progClear(); S.name=$("#nm").value.trim()||"Hero";go("meet");};
