@@ -549,8 +549,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* ---------- screens ---------- */
 function render(){
   const f = {welcome, meet, love, pick, cheat, why, quiz, gmem, gpat, gspd, result, parent, gfeel, ghelp, belong}[S.step];
-  f(); progBar();
+  try{ (f||welcome)(); progBar(); }
+  catch(e){ showOops(e); }
 }
+/* If anything breaks, never leave a blank screen: offer a fresh start, and send an anonymous error note so it can be fixed. */
+function showOops(e){ try{ ping("error",{msg:String(e&&e.message||e).slice(0,160),step:S.step||null},true); }catch(x){}
+  try{ const pr=document.getElementById("prog"); if(pr) pr.innerHTML=""; }catch(x){}
+  app.innerHTML=`<div class="panel"><h2>Oops! Something got stuck. 🛠️</h2><p>Sorry about that. Tap below to start fresh. Saved family results stay safe.</p>
+    <div class="row" style="gap:10px"><button class="btn" id="oopsgo">Start fresh</button></div></div>`;
+  const b=document.getElementById("oopsgo"); if(b) b.onclick=()=>{ try{ localStorage.removeItem("wkg_progress"); localStorage.removeItem("wkg_last"); }catch(x){} S={step:"welcome",name:"",age:"Kid",who:"me",picks:[],why:{},qi:0,ans:{},mem:null,pat:null,spd:null}; render(); }; }
+window.addEventListener("error",ev=>{ try{ if(!app.innerHTML.trim()) showOops(ev.error||ev.message); else ping("error",{msg:String(ev.message||"").slice(0,160),step:S.step||null},true); }catch(x){} });
 /* overall "how much is left" bar across the whole game */
 const TONES=["🏻","🏼","🏽","🏾","🏿"], TOFF=Math.floor(Math.random()*5);
 const ARM=i=>"💪"+TONES[(i==null?Math.floor(Math.random()*5):i)%5];
