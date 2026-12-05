@@ -1052,8 +1052,8 @@ function loadSample(){
   render(); window.scrollTo({top:0});
 }
 let saved=null; try{saved=JSON.parse(localStorage.getItem("wkg_last")||"null");}catch(e){}
-if(saved&&saved.step==="result"&&!saved.sample){ const f=famGet(); if(!f[(saved.name||"Hero").trim().toLowerCase()]) famAdd(saved); }
-if(!Object.keys(famGet()).length && saved&&saved.step==="result"){S=saved;}
+try{ if(saved&&saved.step==="result"&&!saved.sample){ const f=famGet(); if(!f[(saved.name||"Hero").trim().toLowerCase()]) famAdd(saved); }
+if(!Object.keys(famGet()).length && saved&&saved.step==="result"){S=saved;} }catch(e){ try{ping("error",{msg:"restore: "+String(e&&e.message||e).slice(0,140),step:"load"},true);}catch(x){} }
 render();
 }
 
