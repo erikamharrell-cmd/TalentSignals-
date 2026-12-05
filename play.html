@@ -41,6 +41,7 @@ input[type=text]{font:16px Nunito,sans-serif;width:100%;padding:12px 14px;border
 .chip{font:800 15px Nunito,sans-serif;min-height:44px;padding:8px 14px;border:3px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
 .chip.on{background:var(--blue);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid .card{padding:6px 6px 10px}.grid .card .sum{font-size:12.5px;line-height:1.3}.grid .card svg{width:70px;height:auto}.grid .card .nm{font-size:17px}}
 .card{border:4px solid var(--line);border-radius:16px;background:var(--soft);padding:8px 8px 12px;text-align:center;cursor:pointer;position:relative;color:var(--ink);font:inherit}
 .card.on{background:#bfe0ff;box-shadow:inset 0 0 0 4px var(--blue)}
 :root[data-theme=dark] .card.on{background:#1e3a5c}
@@ -49,6 +50,7 @@ input[type=text]{font:16px Nunito,sans-serif;width:100%;padding:12px 14px;border
 .card .tick{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;border:3px solid var(--line);display:none;font-weight:900;line-height:26px}
 .card.on .tick{display:block}
 .bar{height:10px;border:3px solid var(--line);border-radius:99px;background:var(--panel);overflow:hidden;margin:10px 0 16px}
+details.more{margin-top:12px}details.more>summary{cursor:pointer;font-weight:800;padding:10px 14px;border:2px solid #161616;border-radius:12px;background:#fff;list-style:none;display:inline-block}details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{margin-bottom:8px}
 #prog{max-width:900px;margin:0 auto;padding:6px 14px 0}
 #prog .pl{display:flex;justify-content:space-between;gap:4px;font-size:12px;font-weight:800}
 #prog .pl span{opacity:.45;text-align:center;flex:1}#prog .pl span.on{opacity:1}#prog .pl span.done{opacity:.8}
@@ -126,7 +128,7 @@ input[type=text]{font:16px Nunito,sans-serif;width:100%;padding:12px 14px;border
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand">WHAT KIND OF <b>GENIUS</b> ARE YOU?</div><div class="small">Talent Signals<br>for Families</div></div>
+  <div class="top"><div class="brand">WHAT KIND OF <b>GENIUS</b> ARE YOU?</div><div class="small" style="white-space:nowrap;text-align:right">Talent<br>Signals</div></div>
   <div id="prog" aria-live="polite"></div>
   <div id="app"></div>
   <p class="small">Talent Signals for Families, the parent app from Talent Signals. A fun strengths screener, not a medical diagnosis. All characters are originals.</p>
@@ -939,25 +941,30 @@ function result(){
     ${P.powers.map(k=>`<div class="power"><b>${D[k].n}</b><div class="m"><i style="width:${Math.round(P.d[k]*100)}%"></i></div><span class="v">${Math.round(P.d[k]*100)}</span></div>`).join("")}
     <h3 style="margin-top:14px">What makes you special</h3>
     <p>You're great at ${esc(pw[0])}. Most people have to work hard at that, and it comes naturally to you. Your brain also shines at ${esc(pw[1])} and ${esc(pw[2])}. Put those together, and you can do things nobody else in the room can.</p>
-    <h3>Jobs you might love</h3>${(S.loves||[]).map(l=>(S.fun||{})[l]?`<div class="small" style="margin:8px 0 6px">${loveOf(l)[1]} <b>${esc(loveOf(l)[2])}</b> is just for fun, and that's great. Hobbies recharge your genius. <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px">Show job ideas</button></div>`:`<div class="small" style="font-weight:800;margin:8px 0 6px">${loveOf(l)[1]} Because you love ${esc(loveOf(l)[2].toLowerCase())} <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px;font-weight:700">Just a hobby for me</button></div><div class="jobs">${JX[l][P.hero].map(j=>jobChip(j)).join("")}</div>`).join("")}
+    <h3>Jobs you might love</h3>${(S.loves||[]).slice(0,1).map(l=>(S.fun||{})[l]?`<div class="small" style="margin:8px 0 6px">${loveOf(l)[1]} <b>${esc(loveOf(l)[2])}</b> is just for fun, and that's great. Hobbies recharge your genius. <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px">Show job ideas</button></div>`:`<div class="small" style="font-weight:800;margin:8px 0 6px">${loveOf(l)[1]} Because you love ${esc(loveOf(l)[2].toLowerCase())} <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px;font-weight:700">Just a hobby for me</button></div><div class="jobs">${JX[l][P.hero].map(j=>jobChip(j)).join("")}</div>`).join("")}
+    ${(S.loves||[]).length?"":`<div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>`}
+    <details class="more"><summary>See more jobs ▾</summary>
+    ${(S.loves||[]).slice(1).map(l=>(S.fun||{})[l]?`<div class="small" style="margin:8px 0 6px">${loveOf(l)[1]} <b>${esc(loveOf(l)[2])}</b> is just for fun, and that's great. Hobbies recharge your genius. <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px">Show job ideas</button></div>`:`<div class="small" style="font-weight:800;margin:8px 0 6px">${loveOf(l)[1]} Because you love ${esc(loveOf(l)[2].toLowerCase())} <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px;font-weight:700">Just a hobby for me</button></div><div class="jobs">${JX[l][P.hero].map(j=>jobChip(j)).join("")}</div>`).join("")}
     ${P.hero==="gear"?`<p class="small" style="margin-top:10px"><b>Builders aren't just engineers.</b> Chefs, designers, music producers, carpenters, surgeons, game makers and community builders are Builders too. Lots of Builders are very social: they build things <i>with</i> and <i>for</i> people.</p>`:""}
-    ${(S.loves||[]).length?`<div class="small" style="font-weight:800;margin:12px 0 6px">${esc(h.type)}s also love</div>`:""}<div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>
+    ${(S.loves||[]).length?`<div class="small" style="font-weight:800;margin:12px 0 6px">${esc(h.type)}s also love</div><div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>`:""}
     <div class="small" style="font-weight:800;margin:14px 0 6px">🔭 Jobs you may never have heard of</div><div class="jobs">${(SURPRISE[P.hero]||[]).map(j=>jobChip(j)).join("")}</div>
     <div class="small" style="font-weight:800;margin:14px 0 6px">🚀 Jobs of the future</div><div class="jobs">${(FUTJOBS[P.hero]||[]).map(j=>jobChip(j)).join("")}</div>
+    </details>
     <p class="small" style="margin-top:8px">Tap any job to find out what it is.</p>
     ${(S.age==="Teen"||S.age==="Grown-up")&&!S.sample?`<div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:#eef6ff"><b>🤖 Future-ready tip</b><p class="small" style="margin:6px 0 0">AI and robots are changing lots of jobs, especially office and computer work. The strengths that are hardest to replace are working with people, hands-on skills, creativity and good judgment. Whatever path you choose, grow your superpowers in those directions, and learn to use AI as your sidekick, not your replacement.</p></div>`:""}</div>
-  ${S.sample?"":`<div class="panel" id="fitp" style="border-color:#1d6fe0"><h3 style="margin:0 0 8px">Does ${esc(hname(P.hero))} feel like you?</h3>
-    <div class="row" id="fitb">${[["yes","😀 Yes!"],["kind","🤔 Kind of"],["no","🙅🏾 Not really"]].map(([k,l])=>`<button class="chip ${S.fit===k?"on":""}" data-fit="${k}">${l}</button>`).join("")}</div>
-    <p class="small" id="fitt" style="margin:8px 0 0">${S.fit?"Thanks! That helps us make the game better.":"One tap. It helps us make the game better."}</p></div>`}
   ${scaleHTML(P,false)}
   <div class="panel"><h2>Villains &amp; sidekicks</h2>
     <p><b>The villains are never you.</b> They're the hard things that get in your way. Every hero has something that drains their powers. These might feel hard, boring or even painful. That doesn't mean you're not smart. It means it's time to call in your sidekick. Every villain has a sidekick who beats it, and the power-ups they bring make your powers even stronger.</p><p class="small">These are compared with your <b>own</b> superpowers, not with other kids. Even someone great at everything has a few things that take more energy. This is not a diagnosis.</p>
-    ${P.drains.map(k=>`<div class="vill">${villain(k)}<div><h3 style="margin:0">${esc(D[k].villain)}</h3><p style="margin:2px 0 4px">${esc(D[k].feel)}</p>
+    ${P.drains.slice(0,1).map(k=>`<div class="vill">${villain(k)}<div><h3 style="margin:0">${esc(D[k].villain)}</h3><p style="margin:2px 0 4px">${esc(D[k].feel)}</p>
       </div><div style="grid-column:1/-1"><div class="sk">${sidekick(k,96)}<div><div class="small" style="margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.04em">Your sidekick</div><div style="font-family:Bangers,Impact;font-size:26px;line-height:1.05">${esc(KNAME[k])}</div><p class="small" style="margin:2px 0 0">${esc(BOOST[k])}</p></div></div><div class="tool">⚡ Power-ups ${esc(KNAME[k])} brings:</div><ul>${D[k].tools.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}
+    ${P.drains.length>1?`<details class="more"><summary>See your other ${P.drains.length-1} villains and their sidekicks ▾</summary>${P.drains.slice(1).map(k=>`<div class="vill">${villain(k)}<div><h3 style="margin:0">${esc(D[k].villain)}</h3><p style="margin:2px 0 4px">${esc(D[k].feel)}</p>
+      </div><div style="grid-column:1/-1"><div class="sk">${sidekick(k,96)}<div><div class="small" style="margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.04em">Your sidekick</div><div style="font-family:Bangers,Impact;font-size:26px;line-height:1.05">${esc(KNAME[k])}</div><p class="small" style="margin:2px 0 0">${esc(BOOST[k])}</p></div></div><div class="tool">⚡ Power-ups ${esc(KNAME[k])} brings:</div><ul>${D[k].tools.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}</details>`:""}
     <div class="note">Power up on the hard stuff, and your superpowers get even stronger: ${esc(pw[0])}, ${esc(pw[1])} and ${esc(pw[2])}.</div></div>
+  ${S.sample?"":`<div class="panel" id="fitp" style="border-color:#1d6fe0"><h3 style="margin:0 0 8px">Does ${esc(hname(P.hero))} feel like you?</h3>
+    <div class="row" id="fitb">${[["yes","😀 Yes!"],["kind","🤔 Kind of"],["no","🙅🏾 Not really"]].map(([k,l])=>`<button class="chip ${S.fit===k?"on":""}" data-fit="${k}">${l}</button>`).join("")}</div>
+    <p class="small" id="fitt" style="margin:8px 0 0">${S.fit?"Thanks! That helps us make the game better.":"One tap. It helps us make the game better."}</p></div>`}
   ${purposeHTML(P)}
   ${alignHTML(P,align(P))}
-  ${S.sample?"":qcHTML(P)}
   ${nameVoteHTML()}
   <div class="panel"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Grown-ups, this part is for you</h3><p class="small" style="margin:0">Certificate, home tips, and notes for their team</p></div><button class="btn" id="par">Open the parent page</button></div></div>
   <div class="row end">${S.sample?"":`<span class="small">&#10003; Saved to ${nm}'s profile on this device</span>`}<button class="btn alt" id="fam">Family</button><button class="btn" id="again">Next player</button></div>`;
@@ -967,7 +974,6 @@ function result(){
     if(!S.viewing) ping("fit",{hero:P.hero,fit:S.fit,picked:(S.picks||[])[0]||null},true);});
   $("#hear").onclick=()=>speak(line,P.hero);
   $("#par").onclick=()=>go("parent");
-  if(!S.sample) wireQC(P);
   $("#fam").onclick=()=>{S={step:"welcome",name:"",age:"Kid",who:"me",picks:[],why:{},qi:0,ans:{},mem:null,pat:null,spd:null};go("welcome");};
   $("#again").onclick=()=>{S={step:"welcome",name:"",age:"Kid",who:"me",picks:[],why:{},qi:0,ans:{},mem:null,pat:null,spd:null};go("welcome");};
 }
@@ -981,9 +987,10 @@ function parent(){
   const team=[["Teachers","teach"],["Tutors","tutor"],["Coaches","coach"],["Doctors","doc"]];
   const note=r=>`${nm} is a ${h.type} genius. Strengths: ${P.powers.map(k=>D[k].n.toLowerCase()).join(", ")}. What helps: ${P.drains.map(k=>D[k][r]).join(" ")}${(S.loves||[]).length?` Loves ${S.loves.map(l=>loveOf(l)[2].toLowerCase()).join(", ")}, so those make great hooks.`:""} Help them belong: ${PURPOSE[P.hero][2]} (From a What Kind of Genius screener. Not a diagnosis.)`;
   const AD=advInfo(S);
-  app.innerHTML=`${AD.adv?`<div class="panel" style="border-color:#2f9e44"><h3 style="margin:0 0 6px">🚀 Advanced learner signal</h3><p style="margin:0">${esc(nm)} scored 85 or higher on ${AD.hi} of ${AD.n} brain games${AD.newv?", including the harder bonus levels":""}. When everything feels easy, kids can get bored and tune out. Ask the school about enrichment, advanced classes or gifted testing, and give ${esc(nm)} real challenges at home. ${AD.newv?"":"Have them replay the brain games with the new bonus levels for a clearer picture."}</p></div>`:""}<div class="panel" style="background:#161616;color:#ffd23f;padding:12px 16px"><b>Premium parent page</b> <span style="color:#fff;font-weight:600">· free during the beta. Includes a new plan every week for helping a ${esc(h.type)} grow.</span></div><div class="panel"><div class="cert">
+  const toc=[["p-cert","🏅 Certificate"],["p-plan","📅 This week's plan"],["p-team","✉️ Notes for teachers & doctors"],["p-home","🏠 Help at home"],["p-qc","✅ Quality check"],["p-know","💡 What you may know"],["p-belong","🤝 Belonging"],["p-next","➡️ Next step"]];
+  app.innerHTML=`<div class="panel"><h2 style="margin:0 0 6px">For ${esc(nm)}'s grown-ups</h2><p class="small" style="margin:0 0 8px">Jump to what you need:</p><div class="row" style="gap:8px">${toc.map(([id,t])=>`<a class="chip" href="#${id}" data-jump="${id}" style="text-decoration:none;color:inherit">${t}</a>`).join("")}</div></div>${AD.adv?`<div class="panel" style="border-color:#2f9e44"><h3 style="margin:0 0 6px">🚀 Advanced learner signal</h3><p style="margin:0">${esc(nm)} scored 85 or higher on ${AD.hi} of ${AD.n} brain games${AD.newv?", including the harder bonus levels":""}. When everything feels easy, kids can get bored and tune out. Ask the school about enrichment, advanced classes or gifted testing, and give ${esc(nm)} real challenges at home. ${AD.newv?"":"Have them replay the brain games with the new bonus levels for a clearer picture."}</p></div>`:""}<div class="panel" style="background:#161616;color:#ffd23f;padding:12px 16px"><b>Premium parent page</b> <span style="color:#fff;font-weight:600">· free during the beta. Includes a new plan every week for helping a ${esc(h.type)} grow.</span></div><div class="panel"><div class="cert">
     <div class="small" style="color:#6b5a3e">Official League of Geniuses</div>
-    <h2>Certificate of Genius</h2>
+    <h2 id="p-cert">Certificate of Genius</h2>
     <p>Congratulations! It looks like you have a</p>
     <div class="who">${esc(h.type)} ${esc(h.kind==="Royal"?"Royal":"Superhero")}</div>
     <p>in your home. This certifies that</p>
@@ -993,34 +1000,37 @@ function parent(){
     <div class="sig">${esc(h.name)}</div><div class="fine">Hero sponsor</div>
     <div class="seal">GENIUS<br>CERTIFIED</div>
     <p class="fine" style="margin-top:12px">A fun strengths screener, not a medical diagnosis.</p></div></div>
-  ${planHTML(S,P,esc(nm))}
-  ${(()=>{const Q=quality(S),m=selfMatch(S,P),q=S.qc||{};return `<div class="panel"><h2>Quality check</h2>
+  <div id="p-plan"></div>${planHTML(S,P,esc(nm))}
+  ${(()=>{const Q=quality(S),m=selfMatch(S,P),q=S.qc||{};return `<div class="panel" id="p-qc"><h2>Quality check</h2>
     <div class="row" style="gap:10px"><span class="badge" style="display:inline-block;border:3px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;background:${m==null?"var(--soft)":m>=75?"#c9f2d9":m>=50?"#ffe8a3":"#ffd1d6"};color:#161616">Sounds like me: ${m==null?"not checked":m+"%"}</span>
     <span class="badge" style="display:inline-block;border:3px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;background:${Q.level==="High"?"#c9f2d9":Q.level==="Medium"?"#ffe8a3":"#ffd1d6"};color:#161616">Answer quality: ${Q.level}</span></div>
     ${(()=>{const A=align(P);return A?`<p><b>Picked vs. matched: ${A.level}.</b> ${esc(alignLine(P,A,false))} Their picks ranked ${A.picks.map(p=>`${esc(HEROES[p.k].name)} #${p.rank}`).join(", ")} out of 8.${A.ties>=3?" Several heroes tied, so treat the match loosely.":""}</p>`:"";})()}
-    <p><b>Does ${esc(nm)} see themselves in this?</b> ${m==null?`They haven't done the "Did we get you right?" check yet. It's on their results page, just above the grown-ups button.`:`${matchWord(m)}. ${q.hero&&q.hero!=="unsure"&&q.hero!==P.hero?`They think they're more like ${esc(HEROES[q.hero].name)} (${esc(HEROES[q.hero].type)}) than ${esc(h.name)}. Ask them why; that's useful.`:q.hero===P.hero?`They picked ${esc(h.name)} too.`:""} ${Object.entries(q.pw||{}).filter(([k,v])=>v===0).map(([k])=>`They don't think "${esc(D[k].n.toLowerCase())}" is a superpower.`).join(" ")}${q.miss?` They said we missed: “${esc(q.miss)}”`:""}`}</p>
+    <p><b>Does ${esc(nm)} see themselves in this?</b> ${m==null?`They haven't done the "Did we get you right?" check yet. It's right below this box.`:`${matchWord(m)}. ${q.hero&&q.hero!=="unsure"&&q.hero!==P.hero?`They think they're more like ${esc(HEROES[q.hero].name)} (${esc(HEROES[q.hero].type)}) than ${esc(h.name)}. Ask them why; that's useful.`:q.hero===P.hero?`They picked ${esc(h.name)} too.`:""} ${Object.entries(q.pw||{}).filter(([k,v])=>v===0).map(([k])=>`They don't think "${esc(D[k].n.toLowerCase())}" is a superpower.`).join(" ")}${q.miss?` They said we missed: “${esc(q.miss)}”`:""}`}</p>
     ${Q.flags.length?`<p><b>Take these results lightly:</b></p><ul>${Q.flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul><p class="small">Try again on a calmer day, or sit with them while they answer.</p>`:`<p class="small">No signs of rushing or skipping.</p>`}
     ${Q.notes.length?`<p><b>What they said vs. how the games went:</b></p><ul>${Q.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
     ${signalsHTML(S,nm)}</div>`;})()}
-  <div class="panel"><h2>What you probably already know</h2><p class="small">The drains below are ranked against your child's own strengths, not other kids their age. If one shows up at school too, talk with their teacher. A full evaluation is the way to know more.</p>
+  ${S.sample?"":qcHTML(P)}
+  <div class="panel" id="p-know"><h2>What you probably already know</h2><p class="small">The drains below are ranked against your child's own strengths, not other kids their age. If one shows up at school too, talk with their teacher. A full evaluation is the way to know more.</p>
     <ul>${(S.loves||[]).length?`<li><b>What lights them up:</b> ${S.loves.map(l=>loveOf(l)[1]+" "+esc(loveOf(l)[2].toLowerCase())).join(", ")}. Use these as hooks for hard stuff, like ${esc(loveOf(S.loves[0])[2].toLowerCase())} books for reading practice or ${esc(loveOf(S.loves[0])[2].toLowerCase())} math problems.</li>`:""}${P.powers.map(k=>`<li><b>${esc(D[k].n)}:</b> ${esc(nm)} lights up at ${esc(D[k].pow)}.</li>`).join("")}
     ${P.drains.map(k=>`<li><b>${esc(D[k].villain)}:</b> ${esc(D[k].knew)}</li>`).join("")}</ul></div>
   ${scaleHTML(P,true)}
-  <div class="panel"><h2>Where they belong</h2>${S.belong?`<p class="small" style="margin-top:0">${esc(nm)} said: <b>${bword(S.belong.know)}</b> to “I know what I'm good at” and <b>${bword(S.belong.belong)}</b> to “I feel like I belong ${S.age==="Grown-up"?"at work or in my community":"at school"}.”</p>`:""}<p><b>${esc(nm)} ${esc(THEY[P.hero])}</b> On any team, they're ${esc(PURPOSE[P.hero][1])}.</p>
+  <div class="panel" id="p-belong"><h2>Where they belong</h2>${S.belong?`<p class="small" style="margin-top:0">${esc(nm)} said: <b>${bword(S.belong.know)}</b> to “I know what I'm good at” and <b>${bword(S.belong.belong)}</b> to “I feel like I belong ${S.age==="Grown-up"?"at work or in my community":"at school"}.”</p>`:""}<p><b>${esc(nm)} ${esc(THEY[P.hero])}</b> On any team, they're ${esc(PURPOSE[P.hero][1])}.</p>
     <p style="margin-bottom:0">${esc(PURPOSE[P.hero][2])} Kids who have a real job on the team feel like they belong there.</p></div>
-  <div class="panel"><h2>Where you can help them feel stronger</h2>
+  <div class="panel" id="p-home"><h2>Where you can help them feel stronger</h2>
     <ul>${P.drains.map(k=>`<li>${esc(D[k].home)}</li>`).join("")}
     <li>Make time for their superpowers every week. Confidence grows where they're strong.</li>
     <li>Use hero language: “That's Clock Crusher again. Let's grab a tool,” not “Why can't you just focus?”</li></ul></div>
-  <div class="panel"><h2>Tell their team how to work with them</h2>
+  <div class="panel" id="p-team"><h2>Tell their team how to work with them</h2>
     <div class="team">${team.map(([t,r])=>`<div class="t"><h3>${t}</h3><ul>${P.drains.map(k=>`<li>${esc(D[k][r])}</li>`).join("")}</ul>
       <button class="btn alt" style="margin-top:10px" data-r="${r}">Copy note for ${t.toLowerCase()}</button></div>`).join("")}</div>
     <p class="small" id="cp" style="margin-top:10px"></p></div>
-  <div class="panel"><h2>Next step</h2><p>This screener points the way. A full learning profile measures memory, speed, attention and reasoning for real, and can back up school supports like a 504 plan or extra time on tests.</p></div>
+  <div class="panel" id="p-next"><h2>Next step</h2><p>This screener points the way. A full learning profile measures memory, speed, attention and reasoning for real, and can back up school supports like a 504 plan or extra time on tests.</p></div>
   <div class="row end"><button class="btn alt" id="bk">Back to ${esc(h.name)}</button></div>`;
   app.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(note(b.dataset.r));$("#cp").textContent="Copied. Paste it into an email or text.";}catch(e){$("#cp").textContent=note(b.dataset.r);}});
   app.querySelectorAll("[data-plan]").forEach(c=>c.onchange=()=>{S.plan=S.plan||{};S.plan[c.dataset.plan]=c.checked;if(!S.sample)famAdd(S);});
   app.insertAdjacentHTML("beforeend",shareHTML()); wireShare();
+  if(!S.sample) wireQC(P);
+  app.querySelectorAll("[data-jump]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});});
   $("#bk").onclick=()=>go("result");
 }
 
