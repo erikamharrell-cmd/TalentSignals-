@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What Kind of Genius Are You? · Happily Ever After Signals</title>
+<title>What Kind of Genius Are You? · Happily Ever After Signals</title><meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1f2340;--coral:#ff6f59;--gold:#f4b942;--cream:#fdf6ec;--plum:#5b3a6e;--teal:#1a8a87;--mut:#6b6b80}
+:root{color-scheme:only light;--ink:#1f2340;--coral:#c4422a;--gold:#f4b942;--cream:#fdf6ec;--plum:#5b3a6e;--teal:#1a8a87;--mut:#6b6b80}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.5}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1}
@@ -205,7 +205,7 @@ function beh(){ S.beh=S.beh||{}; if(S.sub!=="go"&&S.i===0){ intro("Part 5 of 5 �
  const [q]=BEH[S.i];
  app.innerHTML=`<div class="card">${prog()}<span class="kicker">Last two weeks · ${S.i+1} of ${BEH.length}</span><div class="q">${q}</div><div class="scale">${FREQ.map(([l,v])=>`<button class="opt" data-v="${v}">${l}</button>`).join("")}</div></div>`;
  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ S.beh[S.i]=+b.dataset.v; if(S.i<BEH.length-1){S.i++;render();} else {S.step="result";S.tab="mind";S.sub=null;save();render();} }); }
-function bar(label,v,note){ if(v==null) return ""; const p=Math.round(v*100); return `<div class="scale8"><div class="r"><span>${label}</span><span class="t"><i style="width:${p}%;background:${v>=.75?"#1a8a87":v>=.5?"#f4b942":"#ff6f59"}"></i></span><span>${lvl(v)}</span></div>${note?`<div class="small" style="margin:-2px 0 8px">${note}</div>`:""}</div>`; }
+function bar(label,v,note){ if(v==null) return ""; const p=Math.round(v*100); return `<div class="scale8"><div class="r"><span>${label}</span><span class="t"><i style="width:${p}%;background:${v>=.75?"#1a8a87":v>=.5?"#f4b942":"#c4422a"}"></i></span><span>${lvl(v)}</span></div>${note?`<div class="small" style="margin:-2px 0 8px">${note}</div>`:""}</div>`; }
 function mchHTML(){ const r=mch(), m=S.m||{};
  if(r.mem==null&&r.read==null&&!Object.keys(r.hab).length) return `<p>You took the earlier version of this quiz. <button class="btn alt" id="addm" style="padding:6px 12px;font-size:14px">Add the new parts</button></p>`;
  const habs=Object.entries(r.hab).sort((a,b)=>a[1]-b[1]); const low=habs[0];
