@@ -54,6 +54,8 @@ details.more{margin-top:12px}details.more>summary{cursor:pointer;font-weight:800
 #prog{max-width:900px;margin:0 auto;padding:6px 14px 0}
 #prog .pl{display:flex;justify-content:space-between;gap:4px;font-size:12px;font-weight:800}
 #prog .pl span{opacity:.45;text-align:center;flex:1}#prog .pl span.on{opacity:1}#prog .pl span.done{opacity:.8}
+#prog .stepn{display:none;font-style:normal}
+@media(max-width:480px){#prog .pl span{display:none}#prog .pl span.on{display:block;opacity:1;text-align:center}#prog .stepn{display:inline}}
 #prog .pt{font-size:13px;font-weight:900;text-align:center;margin-top:-8px}
 #prog .bar{margin:6px 0 10px}
 .bar i{display:block;height:100%;background:var(--red);transition:width .4s}
@@ -329,6 +331,7 @@ const loveOf = k => LOVES.find(l=>l[0]===k);
 const MATCHN = {memory:["remembering things is","Memory Vault"],speed:["working fast is","Speed Sort"],reasoning:["puzzles are","Pattern Lock"],social:["understanding people is","the feelings games"]};
 /* "You're stronger than you think": where a kid rated a skill harder than they actually played it */
 const STRONGER={memory:["remembering things","Memory Vault"],speed:["working fast","Speed Sort"],reasoning:["puzzles","Pattern Lock"],social:["understanding people","the feelings games"]};
+function plural(w){ return /(s|sh|ch|x)$/i.test(w)?w+"es":w+"s"; }
 function strongerHTML(st){ if(st.sample) return "";
   const hs=[gn("feel",st),gn("help",st)].filter(x=>x!=null);
   const did={memory:gn("mem",st),speed:st.spdHits==null?null:gn("spd",st),reasoning:gn("pat",st),social:hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:null};
@@ -447,7 +450,7 @@ const PURPOSE = {
 const THEY={gear:"makes the things people need.",amara:"helps people understand each other.",cipher:"finds the way when everyone else is stuck.",prism:"notices what everyone else misses.",volt:"gets things moving.",sola:"makes people feel safe and seen.",maven:"brings people together to win.",rook:"sees where things are going before anyone else."};
 function purposeHTML(P){const p=PURPOSE[P.hero],h=HEROES[P.hero];
   return `<div class="panel"><h2>Your purpose</h2><p style="font-size:21px;font-weight:800;margin-top:0">${esc(p[0])}</p>
-    <p>The world needs ${esc(h.type)}s. Every League needs one. On any team, at school, at home, in sports, in your city, you're ${esc(p[1])}.</p>
+    <p>The world needs ${esc(plural(h.type))}. Every League needs one. On any team, at school, at home, in sports, in your city, you're ${esc(p[1])}.</p>
     <p style="margin-bottom:0"><b>You belong here.</b> Not because you're perfect, but because nobody else has your exact mix of powers.</p></div>`;}
 
 /* ---------- purpose + belonging check (the outcome cities can track) ---------- */
@@ -561,7 +564,7 @@ function progBar(){ const el=$("#prog"); if(!el) return;
   if(S.step==="quiz") frac=(S.qi||0)/QS.length;
   const pct=Math.round(a+(b-a)*frac);
   const msg=pct>=85?"Almost there! 🎉":pct>=50?"Over halfway! "+ARM(si+TOFF):pct>=25?"You're doing great!":"Let's go!";
-  el.innerHTML=`<div class="pl">${PSTAGE.map((x,i)=>`<span class="${i===si?"on":i<si?"done":""}">${i<si?"✓ ":""}${x[0]}</span>`).join("")}</div>
+  el.innerHTML=`<div class="pl">${PSTAGE.map((x,i)=>`<span class="${i===si?"on":i<si?"done":""}">${i===si?`<i class="stepn">Step ${si+1} of ${PSTAGE.length}: </i>`:""}${i<si?"✓ ":""}${x[0]}</span>`).join("")}</div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
     <div class="pt">${pct}% done · ${msg} <button id="brk" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:12px;cursor:pointer">⏸ Take a break</button></div>`;
   const bk=$("#brk"); if(bk) bk.onclick=()=>{ progSave(); bk.outerHTML='<span style="font-size:12px">✅ Saved! Come back anytime on this device.</span>'; };}
@@ -628,7 +631,7 @@ function welcome(){
     app.querySelectorAll("[data-par]").forEach(b=>b.onclick=()=>{S=JSON.parse(JSON.stringify(F[b.dataset.par].S));go("parent");});
     app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ if(b.dataset.sure){const f=famGet();delete f[b.dataset.del];famPut(f);welcome();} else {b.dataset.sure="1";b.textContent="Tap again to remove";} });
     { const cnt={}; ks.forEach(k=>{const h=F[k].hero; if(h) cnt[h]=(cnt[h]||0)+1;}); const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-      if(top&&top[1]>=2&&ks.length>=3){ const h=HEROES[top[0]]; app.querySelector(".panel").insertAdjacentHTML("beforeend",`<div class="balloon" style="margin-top:12px">🧬 <b>Family pattern:</b> ${top[1]} of ${ks.length} of you are ${esc(h.type)}s. Who passed it down? Genius often runs in families, even when grown-ups don't see it in themselves.</div>`); } }
+      if(top&&top[1]>=2&&ks.length>=3){ const h=HEROES[top[0]]; app.querySelector(".panel").insertAdjacentHTML("beforeend",`<div class="balloon" style="margin-top:12px">🧬 <b>Family pattern:</b> ${top[1]} of ${ks.length} of you are ${esc(plural(h.type))}. Who passed it down? Genius often runs in families, even when grown-ups don't see it in themselves.</div>`); } }
     app.querySelector(".panel").insertAdjacentHTML("beforeend",`<div class="row end" style="margin-top:10px"><button class="btn alt" id="cpfam">Copy family code</button><button class="btn" id="cpall">Copy family results</button></div><p class="small" id="cpm"></p>`);
     $("#cpfam").onclick=async()=>{ const code="TSFAM1:"+btoa(unescape(encodeURIComponent(JSON.stringify(famGet()))));
       const msg="Here's our Talent Signals family code. On your phone, open the game, tap \"Add results someone sent you\" and paste this:\n\n"+code;
@@ -946,7 +949,7 @@ function result(){
     <details class="more"><summary>See more jobs ▾</summary>
     ${(S.loves||[]).slice(1).map(l=>(S.fun||{})[l]?`<div class="small" style="margin:8px 0 6px">${loveOf(l)[1]} <b>${esc(loveOf(l)[2])}</b> is just for fun, and that's great. Hobbies recharge your genius. <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px">Show job ideas</button></div>`:`<div class="small" style="font-weight:800;margin:8px 0 6px">${loveOf(l)[1]} Because you love ${esc(loveOf(l)[2].toLowerCase())} <button class="btn alt" data-fun="${l}" style="min-height:30px;padding:2px 10px;font-size:13px;font-weight:700">Just a hobby for me</button></div><div class="jobs">${JX[l][P.hero].map(j=>jobChip(j)).join("")}</div>`).join("")}
     ${P.hero==="gear"?`<p class="small" style="margin-top:10px"><b>Builders aren't just engineers.</b> Chefs, designers, music producers, carpenters, surgeons, game makers and community builders are Builders too. Lots of Builders are very social: they build things <i>with</i> and <i>for</i> people.</p>`:""}
-    ${(S.loves||[]).length?`<div class="small" style="font-weight:800;margin:12px 0 6px">${esc(h.type)}s also love</div><div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>`:""}
+    ${(S.loves||[]).length?`<div class="small" style="font-weight:800;margin:12px 0 6px">${esc(plural(h.type))} also love</div><div class="jobs">${h.jobs.map(j=>jobChip(j)).join("")}</div>`:""}
     <div class="small" style="font-weight:800;margin:14px 0 6px">🔭 Jobs you may never have heard of</div><div class="jobs">${(SURPRISE[P.hero]||[]).map(j=>jobChip(j)).join("")}</div>
     <div class="small" style="font-weight:800;margin:14px 0 6px">🚀 Jobs of the future</div><div class="jobs">${(FUTJOBS[P.hero]||[]).map(j=>jobChip(j)).join("")}</div>
     </details>
