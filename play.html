@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What Kind of Genius</title>
+<title>What Kind of Genius</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ffd23f"><link rel="apple-touch-icon" href="/icons/apple180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Talent Signals">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -553,6 +553,7 @@ const PSTAGE=[["Heroes",["meet","pick","cheat","why","love"],0,12],["Questions",
 function progBar(){ const el=$("#prog"); if(!el) return;
   const si=PSTAGE.findIndex(x=>x[1].includes(S.step));
   if(si<0||S.step==="result"||S.sample||S.replayMem||S.replayGames){el.innerHTML="";return;}
+  progSave();
   const [,steps,a,b]=PSTAGE[si];
   let frac=steps.indexOf(S.step)/steps.length;
   if(S.step==="quiz") frac=(S.qi||0)/QS.length;
@@ -560,9 +561,21 @@ function progBar(){ const el=$("#prog"); if(!el) return;
   const msg=pct>=85?"Almost there! 🎉":pct>=50?"Over halfway! "+ARM(si+TOFF):pct>=25?"You're doing great!":"Let's go!";
   el.innerHTML=`<div class="pl">${PSTAGE.map((x,i)=>`<span class="${i===si?"on":i<si?"done":""}">${i<si?"✓ ":""}${x[0]}</span>`).join("")}</div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-    <div class="pt">${pct}% done · ${msg}</div>`;}
+    <div class="pt">${pct}% done · ${msg} <button id="brk" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:12px;cursor:pointer">⏸ Take a break</button></div>`;
+  const bk=$("#brk"); if(bk) bk.onclick=()=>{ progSave(); bk.outerHTML='<span style="font-size:12px">✅ Saved! Come back anytime on this device.</span>'; };}
+/* ---------- pause & resume: progress is saved on this device after every step ---------- */
+function progGet(){ try{ const p=JSON.parse(localStorage.getItem("wkg_progress")||"null");
+  if(!p||!p.S||p.S.step==="result"||Date.now()-p.t>30*864e5) return null; return p; }catch(e){ return null; } }
+function progSave(){ if(S.sample||S.viewing||S.replayMem||S.replayGames) return;
+  try{ localStorage.setItem("wkg_progress",JSON.stringify({S,trk:TRK,t:Date.now()})); }catch(e){} }
+function progClear(){ try{ localStorage.removeItem("wkg_progress"); }catch(e){} }
+function resumeHTML(){ const p=progGet(); if(!p) return "";
+  const st=PSTAGE.find(x=>x[1].includes(p.S.step)); const where=st?st[0]:"the game";
+  return `<div class="panel" style="border-color:#2f9e44"><h3 style="margin:0 0 6px">👋🏾 Welcome back${p.S.name?", "+esc(p.S.name):""}!</h3>
+    <p style="margin:0 0 10px">You stopped at <b>${where}</b>. Want to keep going where you left off?</p>
+    <div class="row" style="gap:10px"><button class="btn" id="resume">Keep going ➜</button><button class="btn alt" id="restart">Start over</button></div></div>`; }
 function welcome(){
-  app.innerHTML = `<div class="panel">
+  app.innerHTML = resumeHTML()+`<div class="panel">
     <div class="hero">${avatar("cipher",window.innerWidth<700?84:180)}<div>
       <div class="balloon" id="hello">Every kid is a genius. Let's find out which kind you are!</div></div></div>
     <h1 style="margin-top:22px">Find your hero match</h1>
@@ -579,7 +592,9 @@ function welcome(){
     <p class="small" style="opacity:.8">🔒 We count plays anonymously to make the game better. No names or answers are sent unless a grown-up taps Share at the end.</p>
     <p class="small">At the end you get a Certificate of Genius, plus notes you can share with teachers, tutors, coaches and doctors. This is a fun screener, not a diagnosis. If something stands out, a full learning profile is the next step.</p></div>`;
   app.querySelectorAll("#ages .chip").forEach(b=>b.onclick=()=>{S.age=b.dataset.a;S.name=$("#nm").value;welcome();});
-  $("#start").onclick=()=>{S.name=$("#nm").value.trim()||"Hero";go("meet");};
+  $("#start").onclick=()=>{progClear(); S.name=$("#nm").value.trim()||"Hero";go("meet");};
+  if($("#resume")) $("#resume").onclick=()=>{ const p=progGet(); if(!p){render();return;} S=p.S; if(p.trk&&p.trk.sid) TRK=p.trk; render(); window.scrollTo({top:0}); };
+  if($("#restart")) $("#restart").onclick=()=>{ progClear(); render(); };
   $("#sample").onclick=loadSample;
   app.insertAdjacentHTML("beforeend",`<div class="panel"><details id="impd"><summary style="font-weight:900;cursor:pointer">Add results someone sent you</summary>
     <p class="small">Did a family member play on their own phone? Have them tap <b>Share</b>, then <b>Copy results</b>, and text it to you. Or have them tap <b>Copy family code</b> to send everyone saved on their phone at once. Paste it here.</p>
@@ -830,7 +845,7 @@ function famPut(f){try{localStorage.setItem("wkg_family",JSON.stringify(f));}cat
 function famAdd(st){ if(!st||st.sample) return; const keep=S; S=st; const P=profile(); S=keep;
   const f=famGet(); const key=(st.name||"Hero").trim().toLowerCase();
   f[key]={name:st.name||"Hero",hero:P.hero,date:new Date().toISOString(),S:JSON.parse(JSON.stringify(Object.assign({},st,{step:"result"})))}; famPut(f); }
-function finish(){ S.step="result"; famAdd(S); try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(e){} go("result"); }
+function finish(){ S.step="result"; progClear(); famAdd(S); try{localStorage.setItem("wkg_last",JSON.stringify(S));}catch(e){} go("result"); }
 
 /* ---------- scoring ---------- */
 function profile(){
@@ -1024,5 +1039,6 @@ render();
 
 </script>
 <p style="text-align:center;font-size:12px;opacity:.7;margin:24px 12px">© 2026 Talent Signals. Beta version. Characters, questions and design are the property of Talent Signals.</p>
+<script>if("serviceWorker" in navigator && /talentsignalskids\.com$/.test(location.hostname)){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
 </body>
 </html>
